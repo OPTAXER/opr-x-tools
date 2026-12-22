@@ -10,9 +10,9 @@
 
 <br><br>
 
-<a href="https://YOURUSERNAME.github.io/"><img src="https://img.shields.io/badge/🚀_Open_OPR_X_Tools-b6ff3b?style=for-the-badge&labelColor=0a0a0a" alt="Open OPR X Tools"></a>
+<a href="https://optaxer.github.io/opr-x-tools/"><img src="https://img.shields.io/badge/🚀_Open_OPR_X_Tools-b6ff3b?style=for-the-badge&labelColor=0a0a0a" alt="Open OPR X Tools"></a>
 &nbsp;
-<a href="https://YOURUSERNAME.github.io/tools/gmail-cleaner/"><img src="https://img.shields.io/badge/✉️_Gmail_Cleaner-22c55e?style=for-the-badge&labelColor=0a0a0a" alt="Open Gmail Cleaner"></a>
+<a href="https://optaxer.github.io/opr-x-tools/tools/gmail-cleaner/"><img src="https://img.shields.io/badge/✉️_Gmail_Cleaner-22c55e?style=for-the-badge&labelColor=0a0a0a" alt="Open Gmail Cleaner"></a>
 
 <br>
 
