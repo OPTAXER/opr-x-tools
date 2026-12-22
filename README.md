@@ -133,42 +133,6 @@ flowchart LR
 ```
 
 <details>
-<summary><b>➕ How to add a new tool</b></summary>
-
-<br>
-
-1. Create a folder `tools/your-tool/` with an `index.html` inside.
-2. Open the homepage `index.html`, find `var TOOLS = [` and copy the Gmail Cleaner block:
-
-```js
-{
-  name: "Your Tool",
-  desc: "One sentence about what it does.",
-  href: "tools/your-tool/",
-  status: "live",            // or "soon"
-  tags: ["Productivity"],
-  colors: ["#b6ff3b", "#22c55e"],
-  icon: '<path d="M12 5v14M5 12h14"/>',
-  features: ["First feature", "Second feature"]
-},
-```
-
-3. Commit — the new card appears on the homepage within a minute.
-
-</details>
-
-<details>
-<summary><b>🛠️ Run your own copy</b></summary>
-
-<br>
-
-1. **Fork** this repository, then go to **Settings → Pages → Branch: `main` / root → Save**.
-2. Create a Google Apps Script project with the Gmail Cleaner `Code.gs` and `Index.html`, enable the **Gmail API** service, and deploy it as a **Web app** (*Execute as: User accessing the web app*, *Who has access: Anyone with a Google account*).
-3. Paste your `/exec` link into `APP_URL` in `tools/gmail-cleaner/index.html`.
-
-</details>
-
-<details>
 <summary><b>❓ FAQ</b></summary>
 
 <br>
