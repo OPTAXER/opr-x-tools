@@ -75,6 +75,13 @@
   .by a { text-decoration:none; color:#9aa58c; transition:color .2s; } .by a:hover { color:#f2f7ea; } .by b { color:#b6ff3b; text-shadow:0 0 12px rgba(182,255,59,.6); }
   kbd { font:600 12px Inter, system-ui, sans-serif; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); border-radius:6px; padding:1px 6px; color:#f2f7ea; }
   .err { color:#ff8a94; }
+  .mtip { display:none; margin-top:20px; text-align:left; font-size:13px; color:#9aa58c; background:rgba(182,255,59,.06);
+    border:1px solid rgba(182,255,59,.25); border-radius:14px; padding:14px 16px; animation:rise .7s .36s both; }
+  .mtip b { color:#f2f7ea; } .mtip ol { margin:8px 0 12px; padding-left:18px; } .mtip li { margin:4px 0; }
+  .copy { width:100%; font:700 14px Inter, system-ui, sans-serif; color:#0a0a0a; background:linear-gradient(135deg,#d4ff3b,#84cc16); border:0;
+    border-radius:10px; padding:11px; cursor:pointer; }
+  body.mobile .tip { display:none; } body.mobile .mtip { display:block; }
+  @media (max-width:480px) { body { padding:16px; overflow:auto; } .card { padding:30px 20px; } }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
@@ -90,11 +97,22 @@
     <div class="bar" id="bar"><i></i></div>
     <a class="btn" id="go" href="#">Open Gmail Cleaner
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    <div class="tip">Using more than one Google account? Copy this page’s link, press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>N</kbd> and open it in Incognito.</div>
+    <div class="tip" id="tip">Using more than one Google account? Copy this page’s link, press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>N</kbd> and open it in Incognito.</div>
+    <div class="mtip" id="mtip">
+      <b>“Unable to open the file”?</b> That happens when your phone is signed in to more than one Google account.
+      <ol>
+        <li>Tap <b>Copy link</b> below.</li>
+        <li>Open a <b>private tab</b>: Chrome → ⋮ → <i>New Incognito tab</i> · Safari → tabs → <i>Private</i>.</li>
+        <li>Paste the link and sign in with the one account you want to clean.</li>
+      </ol>
+      <button class="copy" id="copy">Copy link</button>
+    </div>
     <div class="by"><a href="../../">← OPR <b>X</b> Tools</a></div>
   </div>
 
 <script>
+  var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth < 900);
+  if (mobile) document.body.classList.add("mobile");
   var url = String(APP_URL || "").trim();
   if (/^script\.google\.com\//i.test(url)) url = "https://" + url;
   var ok = /^https:\/\/script\.google\.com\//i.test(url);
@@ -106,8 +124,19 @@
   } else {
     msg.textContent = "Opening the app… If nothing happens, click the button.";
     requestAnimationFrame(function(){ bar.className = "bar go"; });
-    setTimeout(function(){ window.location.replace(url); }, 1200);
+    setTimeout(function(){
+      if (window.__stay) { msg.textContent = "Paste the copied link in a private tab — or tap the button to open here."; bar.className = "bar hide"; return; }
+      window.location.replace(url);
+    }, mobile ? 4000 : 1200);
   }
+  if (mobile) bar.querySelector("i").style.transitionDuration = "4s";
+  document.getElementById("copy").onclick = function(){
+    var b = this, link = location.href.split("#")[0];
+    function done(){ b.textContent = "Link copied ✓"; setTimeout(function(){ b.textContent = "Copy link"; }, 2000); }
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, function(){ prompt("Copy this link:", link); });
+    else prompt("Copy this link:", link);
+    window.__stay = true;
+  };
 </script>
 </body>
 </html>
