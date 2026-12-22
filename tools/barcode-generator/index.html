@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barcode Generator · OPR X Tools</title>
+<meta name="description" content="Free barcode generator — Code 128, EAN-13, EAN-8, UPC-A, Code 39, ITF-14. Custom size, colours, text and labels. Batch, print sheets, PNG/SVG/JPG — 100% in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23b6ff3b'/%3E%3Cpath d='M5 6v12M8 6v12M10 6v12M13 6v12M16 6v12M19 6v12' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/tool.css">
+<style>
+  .fmts { display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:8px; margin-bottom:14px; }
+  .fmt { border:1px solid var(--line2); background:rgba(255,255,255,.03); border-radius:14px; padding:10px 12px; cursor:pointer; text-align:left; transition:.2s; color:var(--ink); }
+  .fmt b { display:block; font-size:13.5px; } .fmt small { color:var(--muted); font-size:11.5px; }
+  .fmt:hover { border-color:rgba(182,255,59,.45); transform:translateY(-2px); }
+  .fmt.on { border-color:var(--a1); background:rgba(182,255,59,.1); box-shadow:0 8px 20px -12px rgba(182,255,59,.8); } .fmt.on b { color:var(--a1); }
+  .bcbox { border-radius:20px; padding:22px; display:grid; place-items:center; min-height:220px; overflow:auto; }
+  .bcbox svg { max-width:100%; height:auto; display:block; filter:drop-shadow(0 16px 30px rgba(0,0,0,.4)); animation:pop .35s cubic-bezier(.2,.9,.3,1.2); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; margin-top:14px; max-height:520px; overflow:auto; padding:2px; }
+  .gi { border-radius:12px; padding:10px; display:grid; place-items:center; position:relative; animation:rise .35s both; }
+  .gi svg { max-width:100%; height:auto; }
+  .gi.err { background:rgba(255,107,120,.08) !important; border:1px solid rgba(255,107,120,.3); color:#ffb3ba; font-size:12px; text-align:center; }
+  .note { display:flex; gap:10px; padding:11px 13px; border-radius:12px; font-size:13px; margin-top:12px; }
+  .note.ok { background:rgba(182,255,59,.08); border:1px solid rgba(182,255,59,.28); color:#e5ffb8; }
+  .note.bad { background:rgba(255,107,120,.08); border:1px solid rgba(255,107,120,.3); color:#ffb3ba; }
+  .note.info { background:rgba(255,255,255,.03); border:1px solid var(--line); color:var(--muted); }
+  .seqbox { border:1px dashed var(--line2); border-radius:14px; padding:12px; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="gridbg"></div>
+
+<div class="wrap">
+  <div class="top">
+    <a class="home" href="../../" title="Back to OPR X Tools"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></i>Home</a>
+    <div class="brand">
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.8"><path d="M4 5v14M7 5v14M9.5 5v14M13 5v14M15.5 5v14M17.5 5v14M20 5v14"/></svg></div>
+      <div><span class="grad">Barcode</span> Generator<small>by OPR X Tools</small></div>
+    </div>
+    <div class="topr"><span class="privacy"><i></i>Made in your browser</span></div>
+  </div>
+
+  <div class="layout rev">
+    <div>
+      <div class="card">
+        <h1 class="title">Retail-ready <span class="grad">barcodes</span></h1>
+        <p class="sub">For products, inventory, shipping cartons and labels — one barcode or a thousand.</p>
+        <div class="sec">1 · Barcode type</div>
+        <div class="fmts" id="fmts"></div>
+        <div class="seg" id="mode" style="margin-bottom:14px"><button data-v="single" class="on">Single barcode</button><button data-v="batch">Batch (many)</button></div>
+        <div id="singleBox">
+          <label class="f"><span id="valLbl">Value</span><input class="in" id="val" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <div id="batchBox" hidden>
+          <label class="f"><span>One value per line <b id="lineCnt">0</b></span><textarea class="in" id="batch" rows="7" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace"></textarea></label>
+          <div class="seqbox">
+            <div class="lbl">Fill a number sequence</div>
+            <div class="row3">
+              <label class="f"><span>Prefix</span><input class="in" id="sqP" placeholder="e.g. 890123"></label>
+              <label class="f"><span>Start</span><input class="in" id="sqS" type="number" value="1"></label>
+              <label class="f"><span>Count</span><input class="in" id="sqN" type="number" value="20" min="1" max="1000"></label>
+            </div>
+            <div class="row">
+              <label class="f"><span>Digits (zero-pad)</span><input class="in" id="sqD" type="number" value="6" min="0" max="20"></label>
+              <label class="f"><span>Step</span><input class="in" id="sqT" type="number" value="1"></label>
+            </div>
+            <button class="btn sm" id="sqGo">Fill sequence</button>
+          </div>
+        </div>
+        <div id="hint" class="note info"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec">2 · Customise</div>
+        <div class="row">
+          <div><div class="lbl">Bar width <b id="mwV">2 px</b></div><input type="range" id="mw" min="1" max="6" step="0.5" value="2"></div>
+          <div><div class="lbl">Bar height <b id="bhV">90 px</b></div><input type="range" id="bh" min="20" max="300" value="90"></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <div><div class="lbl">Side quiet zone <b id="qzV">10</b></div><input type="range" id="qz" min="0" max="30" value="10"></div>
+          <div><div class="lbl">Top / bottom padding <b id="vpV">12 px</b></div><input type="range" id="vp" min="0" max="60" value="12"></div>
+        </div>
+        <div class="row" id="ratioW" style="margin-top:8px">
+          <div><div class="lbl">Wide : narrow ratio <b id="wrV">3</b></div><input type="range" id="wr" min="2" max="3" step="0.1" value="3"></div>
+          <div style="display:flex;flex-direction:column;gap:8px;justify-content:center">
+            <label class="chk" id="ckW"><input type="checkbox" id="ck"> Add check digit</label>
+            <label class="chk" id="bearW"><input type="checkbox" id="bear" checked> Bearer bars (frame)</label>
+            <label class="chk" id="gs1W"><input type="checkbox" id="gs1"> GS1-128 (FNC1)</label>
+          </div>
+        </div>
+
+        <div class="sec">Text</div>
+        <label class="chk"><input type="checkbox" id="showT" checked> Show human-readable text</label>
+        <div id="tBox" style="margin-top:10px">
+          <div class="row">
+            <label class="f"><span>Position</span><select class="in" id="tPos"><option value="bottom">Below bars</option><option value="top">Above bars</option></select></label>
+            <label class="f"><span>Align</span><select class="in" id="tAl"><option value="center">Centre</option><option value="start">Left</option><option value="end">Right</option><option value="justify">Spread</option></select></label>
+          </div>
+          <div class="row">
+            <label class="f"><span>Font</span><select class="in" id="font"><option value="'Courier New', Consolas, monospace">Monospace</option><option value="Arial, Helvetica, sans-serif">Sans</option><option value="Georgia, serif">Serif</option><option value="'Arial Narrow', 'Roboto Condensed', Arial, sans-serif">Narrow</option></select></label>
+            <div><div class="lbl">Size <b id="fsV">16 px</b></div><input type="range" id="fs" min="8" max="40" value="16"></div>
+          </div>
+          <div class="row">
+            <div><div class="lbl">Gap from bars <b id="tgV">4 px</b></div><input type="range" id="tg" min="0" max="20" value="4"></div>
+            <label class="chk"><input type="checkbox" id="bold"> Bold text</label>
+          </div>
+          <label class="f"><span>Override text (optional)</span><input class="in" id="tOv" placeholder="Show different text under the bars"></label>
+        </div>
+        <div class="lbl" style="margin-top:6px">Label above (e.g. product name & price)</div>
+        <div class="row">
+          <input class="in" id="cap" placeholder="e.g. Organic Honey 500g — ₹349">
+          <div><div class="lbl" style="margin:0">Label size <b id="cfV">18 px</b></div><input type="range" id="cf" min="8" max="40" value="18"></div>
+        </div>
+
+        <div class="sec">Colours & rotation</div>
+        <div class="row">
+          <label class="f"><span>Bars</span><div class="color"><input type="color" id="fg" value="#000000"><input type="text" maxlength="7"></div></label>
+          <label class="f"><span>Background</span><div class="color"><input type="color" id="bg" value="#ffffff"><input type="text" maxlength="7"></div></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="bgT"> Transparent background</label>
+        <div class="lbl" style="margin-top:12px">Rotate</div>
+        <div class="seg" id="rot"><button data-v="0" class="on">0°</button><button data-v="90">90°</button><button data-v="180">180°</button><button data-v="270">270°</button></div>
+      </div>
+      <div class="foot"><a href="../../">← OPR X Tools</a> · For real retail EAN/UPC numbers, register with GS1 — this tool draws the barcode for the number you own.</div>
+    </div>
+
+    <div class="sticky">
+      <div class="card">
+        <div class="bcbox checker" id="box"></div>
+        <div id="stat"></div>
+        <div class="grid" id="grid" hidden></div>
+        <div class="sec">Download</div>
+        <div class="lbl">PNG / JPG resolution</div>
+        <div class="seg" id="scale"><button data-v="1">1×</button><button data-v="2" class="on">2×</button><button data-v="3">3×</button><button data-v="4">4× print</button></div>
+        <label class="f" style="margin-top:12px"><span>File name</span><input class="in" id="fname" value="barcode"></label>
+        <div class="btns"><button class="btn main" data-dl="png">PNG</button><button class="btn" data-dl="svg">SVG</button><button class="btn" data-dl="jpg">JPG</button></div>
+        <div class="btns" style="margin-top:8px"><button class="btn sm" id="copy">Copy image</button><button class="btn sm" id="print">🖨 Print labels</button></div>
+        <div class="row" id="printOpts" style="margin-top:10px">
+          <label class="f"><span>Labels per row</span><select class="in" id="cols"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+          <label class="f"><span>Copies each</span><input class="in" id="copies" type="number" value="1" min="1" max="100"></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="../shared/tool.js"></script>
+<script>
+var $ = T.$, KEY = 'oprx:bc:v1';
+/* ---------- encoders ---------- */
+var C128 = ['212222','222122','222221','121223','121322','131222','122213','122312','132212','221213','221312','231212','112232','122132','122231','113222','123122','123221','223211','221132','221231','213212','223112','312131','311222','321122','321221','312212','322112','322211','212123','212321','232121','111323','131123','131321','112313','132113','132311','211313','231113','231311','112133','112331','132131','113123','113321','133121','313121','211331','231131','213113','213311','213131','311123','311321','331121','312113','312311','332111','314111','221411','431111','111224','111422','121124','121421','141122','141221','112214','112412','122114','122411','142112','142211','241211','221114','413111','241112','134111','111242','121142','121241','114212','124112','124211','411212','421112','421211','212141','214121','412121','111143','111341','131141','114113','114311','411113','411311','113141','114131','311141','411131','211412','211214','211232','2331112'];
+var EL = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+var EG = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+var ER = EL.map(function(s){ return s.replace(/./g, function(c){ return c === '0' ? '1' : '0'; }); });
+var PAR = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+var C39 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%*', C39P = ['000110100','100100001','001100001','101100000','000110001','100110000','001110000','000100101','100100100','001100100','100001001','001001001','101001000','000011001','100011000','001011000','000001101','100001100','001001100','000011100','100000011','001000011','101000010','000010011','100010010','001010010','000000111','100000110','001000110','000010110','110000001','011000001','111000000','010010001','110010000','011010000','010000101','110000100','011000100','010101000','010100010','010001010','000101010','010010100'];
+var I25 = ['nnwwn','wnnnw','nwnnw','wwnnn','nnwnw','wnwnn','nwwnn','nnnww','wnnwn','nwnwn'];
+
+function chk10(data){ var s = 0; for (var i = 0; i < data.length; i++) { var d = +data[data.length - 1 - i]; s += i % 2 === 0 ? d * 3 : d; } return (10 - s % 10) % 10; }
+function runs(bin, guard){ var out = [], i = 0; while (i < bin.length) { var j = i; while (j < bin.length && bin[j] === bin[i] && (!guard || guard[j] === guard[i])) j++; out.push([j - i, bin[i] === '1', guard ? guard[i] === '1' : false]); i = j; } return out; }
+function err(m){ var e = new Error(m); e.user = true; throw e; }
+function digitsFor(v, n, name){ // n = full length incl. check
+  v = v.replace(/[\s-]/g, ''); if (!/^\d+$/.test(v)) err(name + ' uses digits only.');
+  if (v.length === n - 1) return v + chk10(v);
+  if (v.length !== n) err(name + ' needs ' + (n - 1) + ' digits (check digit added for you) or ' + n + ' digits.');
+  var c = chk10(v.slice(0, -1)); if (+v[n - 1] !== c) err('Wrong check digit — the last digit should be ' + c + ' (' + v.slice(0, -1) + c + ').');
+  return v;
+}
+var ENC = {
+  code128: function(v, o){
+    if (!v.length) err('Type something to encode.');
+    for (var i = 0; i < v.length; i++) if (v.charCodeAt(i) > 127) err('Code 128 supports plain English letters, numbers and symbols only (no ' + v[i] + ').');
+    var vals = [], set, pos = 0;
+    function digRun(p){ var k = p; while (k < v.length && /\d/.test(v[k])) k++; return k - p; }
+    function needsA(p){ for (var k = p; k < v.length; k++) { var c = v.charCodeAt(k); if (c < 32) return true; if (c >= 96) return false; } return false; }
+    var r0 = digRun(0);
+    if (r0 >= 4 || (r0 === v.length && r0 >= 2 && r0 % 2 === 0)) { set = 'C'; vals.push(105); } else if (needsA(0)) { set = 'A'; vals.push(103); } else { set = 'B'; vals.push(104); }
+    if (o.gs1) vals.push(102);
+    while (pos < v.length) {
+      if (set === 'C') { if (digRun(pos) >= 2) { vals.push(+v.substr(pos, 2)); pos += 2; continue; } set = needsA(pos) ? 'A' : 'B'; vals.push(set === 'A' ? 101 : 100); continue; }
+      var run = digRun(pos);
+      if (run >= 4 && (run % 2 === 0 || true)) { if (run % 2) { push1(); } set = 'C'; vals.push(99); continue; }
+      push1();
+    }
+    function push1(){ var c = v.charCodeAt(pos);
+      if (set === 'B' && c < 32) { set = 'A'; vals.push(101); } else if (set === 'A' && c >= 96) { set = 'B'; vals.push(100); }
+      vals.push(set === 'A' ? (c < 32 ? c + 64 : c - 32) : c - 32); pos++; }
+    var sum = vals[0]; for (i = 1; i < vals.length; i++) sum += vals[i] * i; vals.push(sum % 103); vals.push(106);
+    var els = []; vals.forEach(function(x){ C128[x].split('').forEach(function(w, k){ els.push([+w, k % 2 === 0, false]); }); });
+    return { els: els, text: v.replace(/[\x00-\x1f]/g, ' ') };
+  },
+  ean13: function(v){
+    var d = digitsFor(v, 13, 'EAN-13'), bin = '101', g = '111', i;
+    for (i = 1; i <= 6; i++) { bin += PAR[+d[0]][i - 1] === 'L' ? EL[+d[i]] : EG[+d[i]]; g += '0000000'; }
+    bin += '01010'; g += '11111'; for (i = 7; i <= 12; i++) { bin += ER[+d[i]]; g += '0000000'; } bin += '101'; g += '111';
+    return { els: runs(bin, g), ean: [[d[0], -1, 'end', 1], [d.slice(1, 7), 3, 42], [d.slice(7), 50, 42]], text: d, lq: 11, rq: 7 };
+  },
+  ean8: function(v){
+    var d = digitsFor(v, 8, 'EAN-8'), bin = '101', g = '111', i;
+    for (i = 0; i < 4; i++) { bin += EL[+d[i]]; g += '0000000'; } bin += '01010'; g += '11111'; for (i = 4; i < 8; i++) { bin += ER[+d[i]]; g += '0000000'; } bin += '101'; g += '111';
+    return { els: runs(bin, g), ean: [[d.slice(0, 4), 3, 28], [d.slice(4), 36, 28]], text: d, lq: 7, rq: 7 };
+  },
+  upca: function(v){
+    var d = digitsFor(v, 12, 'UPC-A'), e = ENC.ean13('0' + d), g = '1111111111' + '0'.repeat(35) + '11111' + '0'.repeat(35) + '1111111111';
+    var bin = ''; e.els.forEach(function(r){ bin += (r[1] ? '1' : '0').repeat(r[0]); });
+    return { els: runs(bin, g), ean: [[d[0], -1, 'end', 1], [d.slice(1, 6), 10, 35], [d.slice(6, 11), 50, 35], [d[11], 96, 'start', 1]], text: d, lq: 11, rq: 11 };
+  },
+  code39: function(v, o){
+    v = v.toUpperCase(); if (!v.length) err('Type something to encode.');
+    for (var i = 0; i < v.length; i++) if (C39.indexOf(v[i]) < 0 || v[i] === '*') err('Code 39 supports A–Z, 0–9, space and - . $ / + % only (not “' + v[i] + '”).');
+    var full = v;
+    if (o.ck) { var s = 0; for (i = 0; i < v.length; i++) s += C39.indexOf(v[i]); full += C39[s % 43]; }
+    var els = [], R = o.wr; ('*' + full + '*').split('').forEach(function(ch, k){ if (k) els.push([1, false, false]); C39P[C39.indexOf(ch)].split('').forEach(function(b, j){ els.push([b === '1' ? R : 1, j % 2 === 0, false]); }); });
+    return { els: els, text: '*' + full + '*', plain: full };
+  },
+  itf14: function(v, o){ var d = digitsFor(v, 14, 'ITF-14'); var r = ENC.itf(d, Object.assign({}, o, { ck:false }), true); r.bearer = o.bear; r.text = d.replace(/^(\d)(\d{2})(\d{5})(\d{5})(\d)$/, '$1 $2 $3 $4 $5'); return r; },
+  itf: function(v, o, raw){
+    v = v.replace(/\s/g, ''); if (!/^\d+$/.test(v)) err('Interleaved 2 of 5 uses digits only.');
+    if (o.ck && !raw) v += chk10(v);
+    if (v.length % 2) v = '0' + v;
+    var R = o.wr, els = [[1, true], [1, false], [1, true], [1, false]];
+    for (var i = 0; i < v.length; i += 2) { var a = I25[+v[i]], b = I25[+v[i + 1]]; for (var k = 0; k < 5; k++) { els.push([a[k] === 'w' ? R : 1, true]); els.push([b[k] === 'w' ? R : 1, false]); } }
+    els.push([R, true], [1, false], [1, true]);
+    return { els: els.map(function(e){ return [e[0], e[1], false]; }), text: v };
+  }
+};
+var FMTS = [
+  ['code128', 'Code 128', 'Any text · shipping', 'ABC-12345', 'Letters, numbers and symbols. The most common barcode for shipping, inventory and asset labels.'],
+  ['ean13', 'EAN-13', 'Retail products', '890123456789', '12 digits — the check digit is added automatically. Used on products in India, Europe and most of the world (starts with 890 in India).'],
+  ['upca', 'UPC-A', 'Retail · USA', '03600029145', '11 digits — check digit added automatically. Standard on products in the USA and Canada.'],
+  ['ean8', 'EAN-8', 'Small packs', '9638507', '7 digits — check digit added automatically. For small products with little label space.'],
+  ['code39', 'Code 39', 'IDs · industry', 'OPR-2026', 'Upper-case letters, digits and - . $ / + % space. Common on ID cards, badges and in factories.'],
+  ['itf14', 'ITF-14', 'Cartons', '1540014128876', '13 digits — check digit added. Printed on outer shipping cartons; usually with a bearer-bar frame.'],
+  ['itf', 'ITF (2 of 5)', 'Digits · warehouse', '12345670', 'Digits only, compact. An odd count gets a leading 0. Used in warehouses and distribution.']
+];
+var DEF = { fmt:'code128', mode:'single', vals:{}, batch:'', mw:2, bh:90, qz:10, vp:12, wr:3, ck:false, bear:true, gs1:false, showT:true, tPos:'bottom', tAl:'center', font:"'Courier New', Consolas, monospace", fs:16, tg:4, bold:false, tOv:'', cap:'', cf:18, fg:'#000000', bg:'#ffffff', bgT:false, rot:0, scale:2, fname:'barcode', cols:3, copies:1 };
+var S = (function(){ try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) return Object.assign({}, DEF, s); } catch (e) {} return Object.assign({}, DEF); })();
+var persist = T.debounce(function(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 400);
+
+/* ---------- SVG ---------- */
+function f2(v){ return +v.toFixed(2); }
+function svgFor(value, o){
+  var enc = ENC[o.fmt](value, o), mw = o.mw, isEan = !!enc.ean, total = 0; enc.els.forEach(function(e){ total += e[0]; });
+  var lq = o.qz, rq = o.qz; if (isEan && o.showT) { lq = Math.max(lq, enc.lq); rq = Math.max(rq, enc.rq); }
+  var bear = enc.bearer ? Math.max(2, mw * 2.5) : 0, fs = o.fs, txt = o.showT, top = o.tPos === 'top' && !isEan;
+  var capH = o.cap ? o.cf * 1.35 : 0, textH = txt ? fs * 1.05 + o.tg : 0, guardExt = isEan && txt ? fs * .55 : 0;
+  var W = (lq + total + rq) * mw + 2 * bear, bx = lq * mw + bear, y0 = o.vp + capH + bear + (top ? textH : 0);
+  var H = o.vp * 2 + capH + o.bh + 2 * bear + (isEan ? (txt ? fs * 1.05 + o.tg * .5 : 0) : textH);
+  var p = '', x = bx;
+  enc.els.forEach(function(e){ var w = e[0] * mw; if (e[1]) p += 'M' + f2(x) + ' ' + f2(y0) + 'h' + f2(w) + 'v' + f2(o.bh + (e[2] ? guardExt : 0)) + 'h' + f2(-w) + 'Z'; x += w; });
+  var font = ' font-family="' + T.esc(o.font) + '" font-size="' + f2(fs) + '" font-weight="' + (o.bold ? 700 : 400) + '" fill="' + o.fg + '"', t = '';
+  if (txt) {
+    if (isEan && !o.tOv) {
+      var ty = y0 + o.bh + o.tg * .5 + fs * .82;
+      enc.ean.forEach(function(g){
+        if (g[3]) { var gx = g[1] < 0 ? bx - mw * 1.5 : bx + g[1] * mw + mw * 1.5; t += '<text x="' + f2(gx) + '" y="' + f2(ty) + '" text-anchor="' + g[2] + '"' + font + '>' + g[0] + '</text>'; }
+        else { var sx = bx + (g[1] + 1.5) * mw, span = (g[2] - 3) * mw; t += '<text x="' + f2(sx) + '" y="' + f2(ty) + '" textLength="' + f2(span) + '" lengthAdjust="spacing"' + font + '>' + g[0] + '</text>'; }
+      });
+    } else {
+      var s = o.tOv || enc.text, tyy = top ? y0 - o.tg - fs * .22 : y0 + o.bh + o.tg + fs * .8, al = o.tAl, ax = al === 'start' ? bx : al === 'end' ? bx + total * mw : bx + total * mw / 2;
+      if (al === 'justify') t += '<text x="' + f2(bx) + '" y="' + f2(tyy) + '" textLength="' + f2(total * mw) + '" lengthAdjust="spacing"' + font + '>' + T.esc(s) + '</text>';
+      else t += '<text x="' + f2(ax) + '" y="' + f2(tyy) + '" text-anchor="' + (al === 'center' ? 'middle' : al) + '"' + font + '>' + T.esc(s) + '</text>';
+    }
+  }
+  if (o.cap) t += '<text x="' + f2(W / 2) + '" y="' + f2(o.vp + o.cf * .95) + '" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="' + f2(o.cf) + '" fill="' + o.fg + '"' + (o.cap.length * o.cf * .55 > W - 8 ? ' textLength="' + f2(W - 8) + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + T.esc(o.cap) + '</text>';
+  var b = '';
+  if (bear) { var by = o.vp + capH, bh2 = o.bh + 2 * bear; b = '<path fill-rule="evenodd" fill="' + o.fg + '" d="M0 ' + f2(by) + 'h' + f2(W) + 'v' + f2(bh2) + 'h' + f2(-W) + 'Z M' + f2(bear) + ' ' + f2(by + bear) + 'v' + f2(o.bh) + 'h' + f2(W - 2 * bear) + 'v' + f2(-o.bh) + 'Z"/>'; }
+  var inner = (o.bgT ? '' : '<rect width="' + f2(W) + '" height="' + f2(H) + '" fill="' + o.bg + '"/>') + b + '<path d="' + p + '" fill="' + o.fg + '"/>' + t;
+  var r = +o.rot, VW = r % 180 ? H : W, VH = r % 180 ? W : H, tr = r === 90 ? 'translate(' + f2(H) + ' 0) rotate(90)' : r === 180 ? 'translate(' + f2(W) + ' ' + f2(H) + ') rotate(180)' : r === 270 ? 'translate(0 ' + f2(W) + ') rotate(270)' : '';
+  var sc = o.scale || 1;
+  return { svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + f2(VW * sc) + '" height="' + f2(VH * sc) + '" viewBox="0 0 ' + f2(VW) + ' ' + f2(VH) + '" shape-rendering="crispEdges">' + (tr ? '<g transform="' + tr + '">' + inner + '</g>' : inner) + '</svg>', w: VW, h: VH, enc: enc };
+}
+
+/* ---------- UI ---------- */
+function F(){ return FMTS.filter(function(f){ return f[0] === S.fmt; })[0]; }
+function drawFmts(){ $('fmts').innerHTML = FMTS.map(function(f){ return '<button class="fmt' + (S.fmt === f[0] ? ' on' : '') + '" data-f="' + f[0] + '"><b>' + f[1] + '</b><small>' + f[2] + '</small></button>'; }).join(''); }
+function fmtUI(){
+  var f = F(); $('val').value = S.vals[S.fmt] != null ? S.vals[S.fmt] : f[3]; $('val').placeholder = f[3]; $('valLbl').textContent = f[1] + ' value';
+  $('hint').innerHTML = 'ℹ️ ' + f[4];
+  var wide = S.fmt === 'code39' || S.fmt === 'itf' || S.fmt === 'itf14';
+  $('ratioW').hidden = !(wide || S.fmt === 'code128'); $('wr').parentNode.hidden = !wide;
+  $('ckW').hidden = !(S.fmt === 'code39' || S.fmt === 'itf'); $('bearW').hidden = S.fmt !== 'itf14'; $('gs1W').hidden = S.fmt !== 'code128';
+  var ean = /^(ean|upc)/.test(S.fmt); $('tPos').disabled = ean; $('tAl').disabled = ean;
+  if (!$('batch').value) $('batch').value = S.batch || [f[3]].join('\n');
+}
+$('fmts').onclick = function(e){ var b = e.target.closest('[data-f]'); if (!b) return; S.fmt = b.dataset.f; drawFmts(); fmtUI(); render(); };
+T.seg($('mode'), function(v){ S.mode = v; $('singleBox').hidden = v !== 'single'; $('batchBox').hidden = v !== 'batch'; render(); });
+$('val').addEventListener('input', function(){ S.vals[S.fmt] = this.value; render(); });
+$('batch').addEventListener('input', function(){ S.batch = this.value; render(); });
+$('sqGo').onclick = function(){
+  var p = $('sqP').value.trim(), s = parseInt($('sqS').value, 10) || 0, n = Math.min(1000, Math.max(1, parseInt($('sqN').value, 10) || 1)), d = parseInt($('sqD').value, 10) || 0, st = parseInt($('sqT').value, 10) || 1, out = [];
+  for (var i = 0; i < n; i++) { var num = String(s + i * st); while (num.length < d) num = '0' + num; out.push(p + num); }
+  $('batch').value = S.batch = out.join('\n'); render(); T.toast(n + ' values filled');
+};
+function bindR(id, unit){ var el = $(id), lab = $(id + 'V'); el.value = S[id]; T.paintRange(el); lab.textContent = S[id] + unit; el.addEventListener('input', function(){ S[id] = +el.value; lab.textContent = S[id] + unit; render(); }); }
+T.initRanges(); T.initColors();
+bindR('mw', ' px'); bindR('bh', ' px'); bindR('qz', ''); bindR('vp', ' px'); bindR('wr', ''); bindR('fs', ' px'); bindR('tg', ' px'); bindR('cf', ' px');
+['ck','bear','gs1','showT','bold','bgT'].forEach(function(id){ $(id).checked = !!S[id]; $(id).onchange = function(){ S[id] = this.checked; if (id === 'showT') $('tBox').hidden = !S.showT; render(); }; });
+['tPos','tAl','font','cols'].forEach(function(id){ $(id).value = S[id]; $(id).onchange = function(){ S[id] = this.value; render(); }; });
+['tOv','cap','fname','copies'].forEach(function(id){ $(id).value = S[id]; $(id).oninput = function(){ S[id] = this.value; render(); }; });
+['fg','bg'].forEach(function(id){ T.setColor($(id), S[id]); $(id).addEventListener('input', function(){ S[id] = this.value; render(); }); });
+T.seg($('rot'), function(v){ S.rot = +v; render(); }); T.segSet($('rot'), String(S.rot));
+T.seg($('scale'), function(v){ S.scale = +v; persist(); }); T.segSet($('scale'), String(S.scale));
+$('tBox').hidden = !S.showT;
+T.segSet($('mode'), S.mode); $('singleBox').hidden = S.mode !== 'single'; $('batchBox').hidden = S.mode !== 'batch';
+
+function opts(extra){ return Object.assign({}, S, extra || {}); }
+function lines(){ return S.batch.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean); }
+function render(){
+  persist(); var o = opts();
+  if (S.mode === 'single') {
+    $('grid').hidden = true; $('box').hidden = false;
+    try { var r = svgFor($('val').value, o); $('box').innerHTML = r.svg;
+      var bars = r.enc.els.filter(function(e){ return e[1]; }).length;
+      $('stat').innerHTML = '<div class="note ok">✅ <div>Valid ' + F()[1] + ' · <b>' + T.esc(r.enc.plain || r.enc.text) + '</b><br><span style="opacity:.75">' + Math.round(r.w) + ' × ' + Math.round(r.h) + ' px · ' + bars + ' bars · PNG at ' + S.scale + '× = ' + Math.round(r.w * S.scale) + ' × ' + Math.round(r.h * S.scale) + ' px</span></div></div>';
+    } catch (e) { $('box').innerHTML = '<div style="color:#666;text-align:center;padding:30px">Barcode preview</div>'; $('stat').innerHTML = '<div class="note bad">⚠️ <div>' + T.esc(e.message) + '</div></div>'; }
+  } else {
+    var L = lines(), ok = 0, bad = 0, h = ''; $('lineCnt').textContent = L.length + ' line' + (L.length === 1 ? '' : 's');
+    $('box').hidden = true; $('grid').hidden = false;
+    L.slice(0, 60).forEach(function(v){ try { h += '<div class="gi checker">' + svgFor(v, o).svg + '</div>'; ok++; } catch (e) { h += '<div class="gi err">' + T.esc(v) + '<br>' + T.esc(e.message) + '</div>'; bad++; } });
+    L.slice(60).forEach(function(v){ try { svgFor(v, o); ok++; } catch (e) { bad++; } });
+    $('grid').innerHTML = h || '<div style="color:#666;padding:20px">Add values, one per line</div>';
+    $('stat').innerHTML = '<div class="note ' + (bad ? 'bad' : 'ok') + '">' + (bad ? '⚠️' : '✅') + ' <div>' + ok + ' valid' + (bad ? ', <b>' + bad + ' with errors</b> (they’ll be skipped)' : '') + (L.length > 60 ? ' · previewing first 60' : '') + '</div></div>';
+  }
+}
+
+/* ---------- export ---------- */
+function toCanvas(svg, w, h, type){ return new Promise(function(ok, no){ var img = new Image(), url = URL.createObjectURL(new Blob([svg], { type:'image/svg+xml' }));
+  img.onload = function(){ var c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); var x = c.getContext('2d');
+    if (type === 'image/jpeg') { x.fillStyle = S.bgT ? '#ffffff' : S.bg; x.fillRect(0, 0, c.width, c.height); } x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c); };
+  img.onerror = function(){ URL.revokeObjectURL(url); no(new Error('Could not draw the image')); }; img.src = url; }); }
+async function fileFor(v, k){
+  var r = svgFor(v, opts({ scale: k === 'svg' ? 1 : S.scale }));
+  if (k === 'svg') return new Blob([r.svg], { type:'image/svg+xml' });
+  var type = k === 'png' ? 'image/png' : 'image/jpeg'; return T.canvasBlob(await toCanvas(r.svg, r.w * S.scale, r.h * S.scale, type), type, .95);
+}
+function safe(s){ return String(s).replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 60) || 'barcode'; }
+document.querySelectorAll('[data-dl]').forEach(function(b){ b.onclick = async function(){
+  var k = b.dataset.dl, base = safe(S.fname || 'barcode');
+  try {
+    if (S.mode === 'single') { T.saveBlob(await fileFor($('val').value, k), base + '.' + k); T.toast('Downloaded ' + base + '.' + k); return; }
+    var L = lines(), files = [], used = 0; b.disabled = true;
+    for (var i = 0; i < L.length; i++) { try { files.push([safe(L[i]) + '.' + k, await T.blobBytes(await fileFor(L[i], k))]); used++; } catch (e) {} }
+    b.disabled = false; if (!files.length) return T.toast('No valid values to download');
+    T.saveBlob(T.zip(files), base + '-' + k + '.zip'); T.toast('ZIP with ' + used + ' barcodes downloaded');
+  } catch (e) { b.disabled = false; T.toast(e.message); }
+}; });
+$('copy').onclick = async function(){ try { var v = S.mode === 'single' ? $('val').value : lines()[0]; var b = await fileFor(v, 'png'); await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); T.toast('Barcode copied — paste it anywhere'); } catch (e) { T.toast(e.user ? e.message : 'Your browser blocked copying images — use Download'); } };
+$('print').onclick = function(){
+  var L = S.mode === 'single' ? [$('val').value] : lines(), n = Math.max(1, Math.min(100, parseInt(S.copies, 10) || 1)), cells = '';
+  L.forEach(function(v){ try { var s = svgFor(v, opts({ scale:1 })).svg.replace(/width="[\d.]+" height="[\d.]+"/, 'style="max-width:100%;height:auto"'); for (var i = 0; i < n; i++) cells += '<div class="c">' + s + '</div>'; } catch (e) {} });
+  if (!cells) return T.toast('Nothing valid to print');
+  var fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0'; document.body.appendChild(fr);
+  fr.contentDocument.open(); fr.contentDocument.write('<!DOCTYPE html><html><head><title>Barcodes</title><style>@page{margin:10mm}body{margin:0;font-family:Arial}.g{display:grid;grid-template-columns:repeat(' + S.cols + ',1fr);gap:6mm}.c{border:1px dashed #ccc;padding:3mm;display:flex;align-items:center;justify-content:center;break-inside:avoid}</style></head><body><div class="g">' + cells + '</div></body></html>'); fr.contentDocument.close();
+  setTimeout(function(){ fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(function(){ fr.remove(); }, 1500); }, 300);
+};
+
+drawFmts(); fmtUI(); render();
+</script>
+</body>
+</html>

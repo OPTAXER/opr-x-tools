@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Compressor · OPR X Tools</title>
+<meta name="description" content="Compress JPG, PNG and WebP images to an exact quality or target file size (KB). Batch, before/after compare, ZIP download — 100% in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23b6ff3b'/%3E%3Cpath d='M8 4v6l4-3M16 20v-6l-4 3M5 12h14' stroke='black' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/tool.css">
+<style>
+  .list { display:grid; gap:10px; margin-top:16px; }
+  .it { display:grid; grid-template-columns:64px minmax(0,1fr) auto; gap:14px; align-items:center; padding:12px; border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.02); animation:rise .4s cubic-bezier(.2,.8,.2,1) both; position:relative; overflow:hidden; }
+  .it .th { width:64px; height:64px; border-radius:12px; object-fit:cover; background:#111; }
+  .it .nm { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .it .meta { font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .it .meta b { color:var(--ink); }
+  .it .bar { height:5px; border-radius:99px; background:rgba(255,255,255,.07); margin-top:8px; overflow:hidden; }
+  .it .bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#b6ff3b,#22c55e); transition:width .6s cubic-bezier(.2,.8,.2,1); }
+  .it .acts { display:flex; gap:6px; align-items:center; }
+  .badge { font-size:12px; font-weight:800; padding:4px 9px; border-radius:99px; background:rgba(182,255,59,.14); color:var(--a1); white-space:nowrap; }
+  .badge.up { background:rgba(255,107,120,.12); color:#ff9aa3; }
+  .it.busy::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgba(182,255,59,.08) 50%,transparent 70%); background-size:200% 100%; animation:shimmer 1.1s linear infinite; pointer-events:none; }
+  @keyframes shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
+  .ib { width:34px; height:34px; border-radius:10px; border:1px solid var(--line2); background:rgba(255,255,255,.03); display:grid; place-items:center; cursor:pointer; transition:.2s; color:var(--ink); }
+  .ib:hover { border-color:rgba(182,255,59,.45); background:rgba(182,255,59,.08); }
+  .ib.x:hover { border-color:rgba(255,107,120,.5); background:rgba(255,107,120,.1); }
+  @media (max-width:560px) { .it { grid-template-columns:52px minmax(0,1fr); } .it .th { width:52px; height:52px; } .it .acts { grid-column:1 / -1; justify-content:flex-end; } }
+  .cmp { position:relative; border-radius:14px; overflow:hidden; user-select:none; touch-action:none; cursor:ew-resize; max-height:70vh; display:grid; place-items:center; }
+  .cmp img { display:block; max-width:100%; max-height:70vh; }
+  .cmp .after { position:absolute; inset:0; display:grid; place-items:center; clip-path:inset(0 0 0 var(--x,50%)); }
+  .cmp .line { position:absolute; top:0; bottom:0; left:var(--x,50%); width:3px; margin-left:-1.5px; background:#b6ff3b; box-shadow:0 0 12px #b6ff3b; }
+  .cmp .knob { position:absolute; top:50%; left:var(--x,50%); width:42px; height:42px; margin:-21px 0 0 -21px; border-radius:50%; background:#0a0a0a; border:3px solid #b6ff3b; display:grid; place-items:center; color:#b6ff3b; font-weight:900; }
+  .cmp .tag { position:absolute; top:12px; padding:4px 10px; border-radius:99px; font-size:12px; font-weight:700; background:rgba(0,0,0,.7); }
+  .cmp .tag.l { left:12px; } .cmp .tag.r { right:12px; color:#0a0a0a; background:#b6ff3b; }
+  .mh { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; gap:10px; flex-wrap:wrap; }
+  .empty-note { text-align:center; color:var(--dim); font-size:13px; margin-top:14px; }
+</style>
+</head>
+<body>
+<div class="bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="gridbg"></div>
+
+<div class="wrap">
+  <div class="top">
+    <a class="home" href="../../" title="Back to OPR X Tools"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></i>Home</a>
+    <div class="brand">
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></div>
+      <div><span class="grad">Image</span> Compressor<small>by OPR X Tools</small></div>
+    </div>
+    <div class="topr"><span class="privacy"><i></i>Images never leave your device</span></div>
+  </div>
+
+  <div class="layout">
+    <div class="sticky">
+      <div class="card">
+        <div class="sec">Compression</div>
+        <div class="seg" id="mode"><button data-v="quality" class="on">By quality</button><button data-v="target">Target size</button></div>
+        <div id="qBox" style="margin-top:14px">
+          <div class="lbl">Quality <b id="qVal">75%</b></div>
+          <input type="range" id="q" min="5" max="100" value="75">
+          <div class="chips" style="margin-top:8px"><button class="chip" data-q="40">Smallest</button><button class="chip on" data-q="75">Balanced</button><button class="chip" data-q="90">High quality</button></div>
+        </div>
+        <div id="tBox" hidden style="margin-top:14px">
+          <div class="row">
+            <label class="f"><span>Target size</span><input class="in" id="tSize" type="number" min="5" value="100"></label>
+            <label class="f"><span>Unit</span><select class="in" id="tUnit"><option value="1024">KB</option><option value="1048576">MB</option></select></label>
+          </div>
+          <div class="chips"><button class="chip" data-t="20">20 KB</button><button class="chip" data-t="50">50 KB</button><button class="chip on" data-t="100">100 KB</button><button class="chip" data-t="200">200 KB</button><button class="chip" data-t="500">500 KB</button><button class="chip" data-t="1024">1 MB</button></div>
+          <label class="chk" style="margin-top:12px"><input type="checkbox" id="allowScale" checked> Shrink dimensions if needed to reach the size</label>
+          <div class="hint">Great for exam & job forms that say “photo under 50 KB”.</div>
+        </div>
+
+        <div class="sec">Output</div>
+        <div class="lbl">Format</div>
+        <div class="seg" id="fmt"><button data-v="same" class="on">Same</button><button data-v="image/jpeg">JPG</button><button data-v="image/webp">WebP</button><button data-v="image/png">PNG</button></div>
+        <div class="hint" id="fmtHint">WebP is usually 25–35% smaller than JPG at the same quality.</div>
+        <div class="row" style="margin-top:12px">
+          <label class="f"><span>Max width / height</span><input class="in" id="maxDim" type="number" min="16" placeholder="Keep original"></label>
+          <label class="f"><span>Background</span><div class="color"><input type="color" id="bgc" value="#ffffff"><input type="text" maxlength="7"></div></label>
+        </div>
+        <div class="hint">Background fills transparent areas when saving as JPG.</div>
+        <label class="chk" style="margin-top:12px"><input type="checkbox" id="keepSmaller" checked> Keep the original if it’s already smaller</label>
+        <label class="f" style="margin-top:12px"><span>File name ending</span><input class="in" id="suffix" value="-compressed" placeholder="e.g. -min"></label>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h1 class="title">Make images <span class="grad">lighter</span>, not uglier</h1>
+        <p class="sub">Compress JPG, PNG and WebP — one image or a hundred. Pick a quality or an exact file size.</p>
+        <label class="drop" id="drop"><input type="file" accept="image/*" multiple>
+          <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+          <b>Drop images here or click to choose</b><span>JPG, PNG, WebP, GIF, BMP · you can also paste with Ctrl+V</span>
+        </label>
+      </div>
+
+      <div class="card" id="results" hidden>
+        <div class="stats">
+          <div class="stat"><b id="sOrig">0 KB</b><span>Original total</span></div>
+          <div class="stat"><b id="sNew">0 KB</b><span>Compressed total</span></div>
+          <div class="stat hl"><b id="sPct">0%</b><span>Space saved</span></div>
+        </div>
+        <div class="btns" style="margin-top:14px">
+          <button class="btn main" id="dlAll"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span id="dlAllTxt">Download all</span></button>
+          <button class="btn" id="clear">Clear all</button>
+        </div>
+        <div class="list" id="list"></div>
+      </div>
+      <div class="foot"><a href="../../">← OPR X Tools</a> · Compressed in your browser — nothing is uploaded</div>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov"><div class="modal">
+  <div class="mh"><b id="cmpTitle">Compare</b><div class="btns"><button class="btn sm" id="cmpClose">Close</button></div></div>
+  <div class="cmp checker" id="cmp"><img id="cBefore" alt="Original"><div class="after"><img id="cAfter" alt="Compressed"></div><div class="line"></div><div class="knob">⟷</div>
+    <span class="tag l" id="tagL">Original</span><span class="tag r" id="tagR">Compressed</span></div>
+  <div class="hint" style="text-align:center;margin-top:10px">Drag across the image to compare. Zoom in with your browser to inspect details.</div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="../shared/tool.js"></script>
+<script>
+var $ = T.$, items = [], uid = 0;
+var S = { mode:'quality', q:75, target:100, unit:1024, allowScale:true, fmt:'same', maxDim:0, bg:'#ffffff', keepSmaller:true, suffix:'-compressed' };
+if (!T.supports('image/webp')) { var wb = document.querySelector('#fmt [data-v="image/webp"]'); wb.disabled = true; wb.title = 'Not supported by this browser'; }
+
+T.initRanges(); T.initColors();
+T.seg($('mode'), function(v){ S.mode = v; $('qBox').hidden = v !== 'quality'; $('tBox').hidden = v !== 'target'; rerun(); });
+T.seg($('fmt'), function(v){ S.fmt = v; $('fmtHint').textContent = v === 'image/png' ? 'PNG is lossless — great for graphics, but photos stay large. Use target size to shrink dimensions.' : v === 'image/webp' ? 'WebP: modern format, smallest files, works on all modern browsers & phones.' : v === 'image/jpeg' ? 'JPG: works everywhere — best for photos and online forms.' : 'Keeps each image’s own format (GIF/BMP become JPG).'; rerun(); });
+$('q').addEventListener('input', function(){ S.q = +this.value; $('qVal').textContent = S.q + '%'; markChips('[data-q]', null); rerun(); });
+document.querySelectorAll('[data-q]').forEach(function(b){ b.onclick = function(){ $('q').value = S.q = +b.dataset.q; T.paintRange($('q')); $('qVal').textContent = S.q + '%'; markChips('[data-q]', b); rerun(); }; });
+document.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ var v = +b.dataset.t; if (v >= 1024) { $('tSize').value = v / 1024; $('tUnit').value = '1048576'; } else { $('tSize').value = v; $('tUnit').value = '1024'; } readT(); markChips('[data-t]', b); rerun(); }; });
+function markChips(sel, on){ document.querySelectorAll(sel).forEach(function(x){ x.classList.toggle('on', x === on); }); }
+function readT(){ S.target = Math.max(1, parseFloat($('tSize').value) || 100); S.unit = +$('tUnit').value; }
+$('tSize').addEventListener('input', function(){ readT(); markChips('[data-t]', null); rerun(); });
+$('tUnit').addEventListener('change', function(){ readT(); rerun(); });
+$('allowScale').addEventListener('change', function(){ S.allowScale = this.checked; rerun(); });
+$('maxDim').addEventListener('input', function(){ S.maxDim = parseInt(this.value, 10) || 0; rerun(); });
+$('bgc').addEventListener('input', function(){ S.bg = this.value; rerun(); });
+$('keepSmaller').addEventListener('change', function(){ S.keepSmaller = this.checked; rerun(); });
+$('suffix').addEventListener('input', function(){ S.suffix = this.value.replace(/[\\/:*?"<>|]+/g, ''); });
+
+T.dropZone($('drop'), addFiles);
+function addFiles(files){
+  var imgs = files.filter(function(f){ return /^image\//.test(f.type) && !/svg/.test(f.type); });
+  if (!imgs.length) return T.toast('Please choose JPG, PNG, WebP, GIF or BMP images');
+  if (imgs.length < files.length) T.toast('Skipped ' + (files.length - imgs.length) + ' file(s) that are not images');
+  imgs.forEach(function(f){
+    var it = { id: ++uid, file:f, url: URL.createObjectURL(f), out:null, outUrl:null, w:0, h:0, ow:0, oh:0, busy:true };
+    items.push(it); $('list').insertAdjacentHTML('beforeend', rowHTML(it));
+  });
+  $('results').hidden = false; queue();
+}
+function rowHTML(it){
+  return '<div class="it busy" id="it' + it.id + '"><img class="th" src="' + it.url + '" alt=""><div style="min-width:0"><div class="nm" title="' + T.esc(it.file.name) + '">' + T.esc(it.file.name) + '</div>' +
+    '<div class="meta" id="m' + it.id + '">' + T.bytes(it.file.size) + ' · compressing…</div><div class="bar"><i id="b' + it.id + '" style="width:15%"></i></div></div>' +
+    '<div class="acts"><span class="badge" id="g' + it.id + '">…</span>' +
+    '<button class="ib" title="Compare" data-cmp="' + it.id + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M4 6h5v12H4zM15 6h5v12h-5z"/></svg></button>' +
+    '<button class="ib" title="Download" data-dl="' + it.id + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>' +
+    '<button class="ib x" title="Remove" data-rm="' + it.id + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>';
+}
+
+/* ---------- compression ---------- */
+var running = false, again = false, gen = 0;
+var rerun = T.debounce(function(){ if (!items.length) return; gen++; items.forEach(function(it){ it.busy = true; var r = $('it' + it.id); if (r) r.classList.add('busy'); }); queue(); }, 350);
+async function queue(){
+  if (running) { again = true; return; }
+  running = true;
+  do { again = false; var g = gen;
+    for (var i = 0; i < items.length; i++) { var it = items[i]; if (!it.busy) continue; try { await compress(it, g); } catch (e) { fail(it, e); } if (g !== gen) { again = true; break; } }
+  } while (again);
+  running = false; totals();
+}
+function outType(it){
+  if (S.fmt !== 'same') return S.fmt;
+  return /^image\/(jpeg|png|webp)$/.test(it.file.type) ? it.file.type : 'image/jpeg';
+}
+async function render(img, w, h, type, q){
+  var c = document.createElement('canvas'); c.width = w; c.height = h;
+  var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+  if (type === 'image/jpeg') { x.fillStyle = S.bg; x.fillRect(0, 0, w, h); }
+  x.drawImage(img, 0, 0, w, h);
+  return T.canvasBlob(c, type, q);
+}
+async function compress(it, g){
+  if (!it.img) { it.img = await T.loadImage(it.url); it.ow = it.img.naturalWidth; it.oh = it.img.naturalHeight; }
+  var type = outType(it), w = it.ow, h = it.oh, s = 1;
+  if (S.maxDim && Math.max(w, h) > S.maxDim) s = S.maxDim / Math.max(w, h);
+  var W = Math.max(1, Math.round(w * s)), H = Math.max(1, Math.round(h * s)), blob;
+  setBar(it, 35);
+  if (S.mode === 'quality') blob = await render(it.img, W, H, type, S.q / 100);
+  else {
+    var target = S.target * S.unit, lossy = type !== 'image/png';
+    for (var round = 0; round < 8; round++) {
+      if (lossy) {
+        var low = await render(it.img, W, H, type, 0.05);
+        if (low.size > target) blob = low; // even lowest quality is too big → shrink dimensions
+        else {
+          var lo = 0.05, hi = 0.95, best = low, top = await render(it.img, W, H, type, hi);
+          if (top.size <= target) best = top;
+          else { for (var k = 0; k < 7; k++) { var mid = (lo + hi) / 2, b = await render(it.img, W, H, type, mid); if (b.size <= target) { best = b; lo = mid; } else hi = mid; if (g !== gen) return; } }
+          blob = best; break;
+        }
+      } else { blob = await render(it.img, W, H, type); if (blob.size <= target) break; }
+      if (!S.allowScale || W <= 16 || H <= 16) break;
+      var f = Math.max(0.5, Math.min(0.92, Math.sqrt(target / blob.size) * 0.95)); W = Math.max(16, Math.round(W * f)); H = Math.max(16, Math.round(H * f));
+      setBar(it, 40 + round * 7);
+    }
+  }
+  if (g !== gen) return;
+  var kept = false;
+  if (S.keepSmaller && blob.size >= it.file.size && type === it.file.type && W === it.ow && H === it.oh) { blob = it.file; kept = true; }
+  if (it.outUrl) URL.revokeObjectURL(it.outUrl);
+  it.out = blob; it.outUrl = URL.createObjectURL(blob); it.w = W; it.h = H; it.type = type; it.kept = kept; it.busy = false;
+  var r = $('it' + it.id); if (!r) return;
+  r.classList.remove('busy');
+  var pct = Math.round(100 * (1 - blob.size / it.file.size)), up = blob.size > it.file.size;
+  $('m' + it.id).innerHTML = T.bytes(it.file.size) + ' → <b>' + T.bytes(blob.size) + '</b> · ' + it.ow + '×' + it.oh + (W !== it.ow || H !== it.oh ? ' → <b>' + W + '×' + H + '</b>' : '') + ' · ' + T.extOf(type).toUpperCase() +
+    (kept ? ' · <span style="color:var(--a3)">original kept (already smaller)' + (type === 'image/png' ? ' — PNG is lossless, pick JPG or WebP output to shrink it' : '') + '</span>' : '') +
+    (!kept && type === 'image/png' && S.mode === 'target' && W < it.ow * .6 ? ' · <span style="color:var(--a3)">tip: JPG or WebP keeps more pixels at this size</span>' : '') +
+    (S.mode === 'target' && blob.size > S.target * S.unit ? ' · <span style="color:#ff9aa3">couldn’t reach target</span>' : '');
+  var g2 = $('g' + it.id); g2.textContent = up ? '+' + Math.abs(pct) + '%' : '−' + pct + '%'; g2.className = 'badge' + (up ? ' up' : '');
+  setBar(it, Math.max(4, Math.min(100, 100 - pct)));
+  totals();
+}
+function fail(it, e){ it.busy = false; var r = $('it' + it.id); if (!r) return; r.classList.remove('busy'); $('m' + it.id).innerHTML = '<span style="color:#ff9aa3">' + T.esc(e.message || e) + '</span>'; $('g' + it.id).textContent = 'Error'; $('g' + it.id).className = 'badge up'; }
+function setBar(it, p){ var b = $('b' + it.id); if (b) b.style.width = p + '%'; }
+function totals(){
+  var a = 0, b = 0, done = items.filter(function(i){ return i.out && !i.busy; });
+  done.forEach(function(i){ a += i.file.size; b += i.out.size; });
+  T.countTo($('sOrig'), a, T.bytes); T.countTo($('sNew'), b, T.bytes);
+  T.countTo($('sPct'), a ? Math.max(0, 100 * (1 - b / a)) : 0, function(v){ return Math.round(v) + '%'; });
+  $('dlAllTxt').textContent = items.length > 1 ? 'Download all (' + items.length + ') as ZIP' : 'Download';
+}
+function nameFor(it){ return T.baseName(it.file.name) + (S.suffix || '') + '.' + T.extOf(it.out.type || it.type); }
+
+/* ---------- actions ---------- */
+$('list').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  var id = +(b.dataset.cmp || b.dataset.dl || b.dataset.rm), it = items.filter(function(x){ return x.id === id; })[0]; if (!it) return;
+  if (b.dataset.rm) { items.splice(items.indexOf(it), 1); var r = $('it' + id); r.style.transition = '.25s'; r.style.opacity = 0; r.style.transform = 'translateX(20px)'; setTimeout(function(){ r.remove(); }, 250); if (!items.length) $('results').hidden = true; totals(); return; }
+  if (!it.out) return T.toast('Still compressing — one moment');
+  if (b.dataset.dl) T.saveBlob(it.out, nameFor(it));
+  if (b.dataset.cmp) openCompare(it);
+});
+$('dlAll').onclick = async function(){
+  var ready = items.filter(function(i){ return i.out && !i.busy; });
+  if (!ready.length) return T.toast('Add some images first');
+  if (items.some(function(i){ return i.busy; })) return T.toast('Still compressing — one moment');
+  if (ready.length === 1) return T.saveBlob(ready[0].out, nameFor(ready[0]));
+  var files = []; for (var i = 0; i < ready.length; i++) files.push([nameFor(ready[i]), await T.blobBytes(ready[i].out)]);
+  T.saveBlob(T.zip(files), 'compressed-images.zip'); T.toast('ZIP with ' + ready.length + ' images downloaded');
+};
+$('clear').onclick = function(){ items.forEach(function(i){ URL.revokeObjectURL(i.url); if (i.outUrl) URL.revokeObjectURL(i.outUrl); }); items = []; $('list').innerHTML = ''; $('results').hidden = true; gen++; };
+
+/* ---------- compare ---------- */
+function openCompare(it){
+  $('cBefore').src = it.url; $('cAfter').src = it.outUrl;
+  $('tagL').textContent = 'Original · ' + T.bytes(it.file.size); $('tagR').textContent = 'Compressed · ' + T.bytes(it.out.size);
+  $('cmpTitle').textContent = it.file.name; $('cmp').style.setProperty('--x', '50%'); $('ov').classList.add('open');
+}
+(function(){
+  var c = $('cmp'), drag = false;
+  function move(e){ var r = c.getBoundingClientRect(), x = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width; c.style.setProperty('--x', Math.max(0, Math.min(100, x * 100)) + '%'); }
+  c.addEventListener('pointerdown', function(e){ drag = true; move(e); }); window.addEventListener('pointerup', function(){ drag = false; });
+  c.addEventListener('pointermove', function(e){ if (drag || e.pointerType === 'mouse') move(e); });
+})();
+$('cmpClose').onclick = function(){ $('ov').classList.remove('open'); };
+$('ov').addEventListener('click', function(e){ if (e.target.id === 'ov') $('ov').classList.remove('open'); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') $('ov').classList.remove('open'); });
+</script>
+</body>
+</html>

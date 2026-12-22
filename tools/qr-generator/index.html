@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Code Generator · OPR X Tools</title>
+<meta name="description" content="Free custom QR code generator — links, Wi-Fi, UPI, contacts, WhatsApp and more. Custom dots, corners, gradients, logo and frames. Download PNG, SVG or JPG. No sign-up, no expiry.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23b6ff3b'/%3E%3Cpath d='M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h2v2h-2zM17 17h2v2h-2z' fill='black'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/tool.css">
+<style>
+  .types { display:grid; grid-template-columns:repeat(auto-fill,minmax(86px,1fr)); gap:8px; margin-bottom:16px; }
+  .type { border:1px solid var(--line2); background:rgba(255,255,255,.03); border-radius:14px; padding:10px 6px; cursor:pointer; text-align:center; transition:.2s; color:var(--muted); font-size:12px; font-weight:600; }
+  .type svg { display:block; margin:0 auto 6px; color:var(--ink); }
+  .type:hover { border-color:rgba(182,255,59,.45); transform:translateY(-2px); color:var(--ink); }
+  .type.on { border-color:var(--a1); background:rgba(182,255,59,.1); color:var(--a1); box-shadow:0 8px 20px -12px rgba(182,255,59,.8); }
+  .type.on svg { color:var(--a1); }
+  .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:16px; scrollbar-width:none; }
+  .tabs button { flex:0 0 auto; border:1px solid var(--line2); background:rgba(255,255,255,.03); color:var(--muted); border-radius:999px; padding:8px 14px; cursor:pointer; font-weight:600; font-size:13px; transition:.2s; }
+  .tabs button:hover { color:var(--ink); }
+  .tabs button.on { color:#0a0a0a; background:linear-gradient(135deg,#d4ff3b,#84cc16); border-color:transparent; }
+  .pane { animation:rise .35s cubic-bezier(.2,.8,.2,1) both; }
+  .tiles.big { grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); }
+  .tile svg { width:100%; height:auto; display:block; border-radius:6px; }
+  .tile.tpl { padding:5px; aspect-ratio:auto; }
+  .tile.tpl small { margin-top:5px; }
+  .tile .ico { width:28px; height:28px; }
+  .qrbox { border-radius:20px; padding:18px; display:grid; place-items:center; min-height:300px; position:relative; }
+  .qrbox svg { width:100%; max-width:340px; height:auto; display:block; filter:drop-shadow(0 20px 40px rgba(0,0,0,.45)); transition:transform .3s; }
+  .qrbox.flash svg { animation:qrpop .45s cubic-bezier(.2,.9,.3,1.3); }
+  @keyframes qrpop { 0% { transform:scale(.94); opacity:.6; } }
+  .scan { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:14px; margin-top:14px; font-size:13px; }
+  .scan.ok { background:rgba(182,255,59,.08); border:1px solid rgba(182,255,59,.28); color:#e5ffb8; }
+  .scan.warn { background:rgba(250,204,21,.08); border:1px solid rgba(250,204,21,.3); color:#fde68a; }
+  .scan.bad { background:rgba(255,107,120,.08); border:1px solid rgba(255,107,120,.3); color:#ffb3ba; }
+  .scan ul { margin:4px 0 0; padding-left:18px; } .scan b { display:block; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:12px; }
+  .meta span { font-size:11.5px; color:var(--muted); background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:99px; padding:3px 10px; }
+  .logoprev { width:64px; height:64px; border-radius:14px; border:1px dashed var(--line2); display:grid; place-items:center; overflow:hidden; background:rgba(255,255,255,.03); flex:0 0 auto; }
+  .logoprev img { max-width:100%; max-height:100%; }
+  .flexrow { display:flex; gap:12px; align-items:center; }
+  .cnt { font-size:11.5px; color:var(--dim); text-align:right; margin-top:-6px; margin-bottom:8px; }
+</style>
+</head>
+<body>
+<div class="bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="gridbg"></div>
+
+<div class="wrap">
+  <div class="top">
+    <a class="home" href="../../" title="Back to OPR X Tools"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></i>Home</a>
+    <div class="brand">
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="#0a0a0a"><path d="M3 3h7v7H3zM5 5v3h3V5zM14 3h7v7h-7zM16 5v3h3V5zM3 14h7v7H3zM5 16v3h3v-3zM14 14h3v3h-3zM18 18h3v3h-3zM18 14h3v2h-3zM14 18h2v3h-2z"/></svg></div>
+      <div><span class="grad">QR Code</span> Generator<small>by OPR X Tools</small></div>
+    </div>
+    <div class="topr"><span class="privacy"><i></i>No sign-up · never expires</span></div>
+  </div>
+
+  <div class="layout rev">
+    <div>
+      <div class="card">
+        <h1 class="title">QR codes with <span class="grad">personality</span></h1>
+        <p class="sub">Pick what it opens, style every dot, add your logo — then download in print quality.</p>
+        <div class="sec">1 · What should it open?</div>
+        <div class="types" id="types"></div>
+        <div id="fields"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec">2 · Design</div>
+        <div class="tabs" id="tabs">
+          <button data-t="tpl" class="on">✨ Templates</button><button data-t="dots">Dots</button><button data-t="eyes">Corners</button><button data-t="color">Colours</button><button data-t="logo">Logo</button><button data-t="frame">Frame</button><button data-t="adv">Advanced</button>
+        </div>
+
+        <div class="pane" data-p="tpl"><div class="tiles big" id="tpls"></div><div class="hint" style="margin-top:10px">Templates are a starting point — tweak anything in the other tabs.</div></div>
+
+        <div class="pane" data-p="dots" hidden>
+          <div class="lbl">Dot style</div><div class="tiles" id="dotTiles"></div>
+          <div class="lbl" style="margin-top:14px">Dot size <b id="dsVal">90%</b></div>
+          <input type="range" id="dotScale" min="50" max="100" value="90">
+        </div>
+
+        <div class="pane" data-p="eyes" hidden>
+          <div class="lbl">Corner frame</div><div class="tiles" id="eyeTiles"></div>
+          <div class="lbl" style="margin-top:14px">Corner centre</div><div class="tiles" id="ballTiles"></div>
+        </div>
+
+        <div class="pane" data-p="color" hidden>
+          <div class="lbl">Dots colour</div>
+          <div class="seg" id="fgMode"><button data-v="solid" class="on">Solid</button><button data-v="linear">Linear gradient</button><button data-v="radial">Radial gradient</button></div>
+          <div class="row" style="margin-top:10px">
+            <label class="f"><span id="c1l">Colour</span><div class="color"><input type="color" id="c1" value="#0a0a0a"><input type="text" maxlength="7"></div></label>
+            <label class="f" id="c2w" hidden><span>Second colour</span><div class="color"><input type="color" id="c2" value="#22c55e"><input type="text" maxlength="7"></div></label>
+          </div>
+          <div id="angW" hidden><div class="lbl">Angle <b id="angVal">45°</b></div><input type="range" id="angle" min="0" max="360" value="45"></div>
+          <label class="chk" style="margin:6px 0 10px"><input type="checkbox" id="eyeSame" checked> Corners use the dots colour</label>
+          <div class="row" id="eyeCols" hidden>
+            <label class="f"><span>Corner frame</span><div class="color"><input type="color" id="eyeC" value="#0a0a0a"><input type="text" maxlength="7"></div></label>
+            <label class="f"><span>Corner centre</span><div class="color"><input type="color" id="ballC" value="#0a0a0a"><input type="text" maxlength="7"></div></label>
+          </div>
+          <div class="lbl" style="margin-top:6px">Background</div>
+          <div class="row">
+            <label class="f"><div class="color"><input type="color" id="bg" value="#ffffff"><input type="text" maxlength="7"></div></label>
+            <label class="chk" style="margin-bottom:12px"><input type="checkbox" id="bgT"> Transparent</label>
+          </div>
+          <div class="lbl">Background corners <b id="bgrVal">0</b></div><input type="range" id="bgR" min="0" max="8" step="0.5" value="0">
+          <div class="lbl" style="margin-top:10px">Quick palettes</div><div class="chips" id="pals"></div>
+        </div>
+
+        <div class="pane" data-p="logo" hidden>
+          <div class="lbl">Icon in the middle</div><div class="tiles" id="iconTiles"></div>
+          <div class="flexrow" style="margin-top:14px">
+            <div class="logoprev" id="logoPrev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5f6857" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></div>
+            <div style="flex:1"><label class="btn sm" style="cursor:pointer">Upload your logo<input type="file" id="logoFile" accept="image/*" hidden></label><div class="hint">PNG with transparent background looks best.</div></div>
+          </div>
+          <div class="lbl" style="margin-top:14px">Logo size <b id="lsVal">22%</b></div><input type="range" id="logoSize" min="10" max="34" value="22">
+          <div class="lbl" style="margin-top:6px">Space around logo <b id="lpVal">1</b></div><input type="range" id="logoPad" min="0" max="3" step="0.5" value="1">
+          <label class="chk" style="margin-top:6px"><input type="checkbox" id="logoClear" checked> Remove dots behind the logo</label><br>
+          <label class="chk" style="margin-top:8px"><input type="checkbox" id="logoPlate" checked> Put logo on a plate</label>
+          <div class="row" style="margin-top:8px"><label class="f"><span>Plate colour</span><div class="color"><input type="color" id="plateC" value="#ffffff"><input type="text" maxlength="7"></div></label>
+            <label class="f"><span>Plate shape</span><select class="in" id="plateS"><option value="round">Rounded square</option><option value="circle">Circle</option><option value="square">Square</option></select></label></div>
+        </div>
+
+        <div class="pane" data-p="frame" hidden>
+          <div class="lbl">Frame</div><div class="tiles" id="frameTiles"></div>
+          <div class="row" style="margin-top:14px">
+            <label class="f"><span>Caption</span><input class="in" id="caption" maxlength="28" value="SCAN ME"></label>
+            <label class="f"><span>Caption font</span><select class="in" id="font"><option value="Arial, Helvetica, sans-serif">Sans</option><option value="Georgia, 'Times New Roman', serif">Serif</option><option value="'Courier New', monospace">Mono</option><option value="Impact, 'Arial Black', sans-serif">Bold display</option></select></label>
+          </div>
+          <div class="chips" style="margin-bottom:12px"><button class="chip" data-cap="SCAN ME">SCAN ME</button><button class="chip" data-cap="SCAN TO PAY">SCAN TO PAY</button><button class="chip" data-cap="JOIN WI-FI">JOIN WI-FI</button><button class="chip" data-cap="FOLLOW US">FOLLOW US</button><button class="chip" data-cap="MENU">MENU</button><button class="chip" data-cap="SAVE CONTACT">SAVE CONTACT</button></div>
+          <div class="row">
+            <label class="f"><span>Frame colour</span><div class="color"><input type="color" id="frameC" value="#0a0a0a"><input type="text" maxlength="7"></div></label>
+            <label class="f"><span>Caption colour</span><div class="color"><input type="color" id="textC" value="#ffffff"><input type="text" maxlength="7"></div></label>
+          </div>
+        </div>
+
+        <div class="pane" data-p="adv" hidden>
+          <div class="lbl">Error correction</div>
+          <div class="seg" id="ecl"><button data-v="L">L · 7%</button><button data-v="M" class="on">M · 15%</button><button data-v="Q">Q · 25%</button><button data-v="H">H · 30%</button></div>
+          <div class="hint">Higher = survives more damage and bigger logos, but more dots. A logo switches this to H automatically.</div>
+          <div class="lbl" style="margin-top:14px">Quiet zone (margin) <b id="mVal">3</b></div><input type="range" id="margin" min="0" max="8" value="3">
+          <div class="lbl" style="margin-top:8px">Minimum size (version) <b id="vVal">Auto</b></div><input type="range" id="minV" min="0" max="15" value="0">
+          <div class="lbl" style="margin-top:8px">Mask pattern</div>
+          <select class="in" id="mask"><option value="-1">Auto (best)</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+        </div>
+      </div>
+      <div class="foot"><a href="../../">← OPR X Tools</a> · Made in your browser — static QR codes work forever, no tracking</div>
+    </div>
+
+    <div class="sticky">
+      <div class="card">
+        <div class="qrbox checker" id="qrbox"></div>
+        <div class="meta" id="meta"></div>
+        <div id="scan"></div>
+        <div class="sec">Download</div>
+        <div class="lbl">Size <b id="pxVal">1024 px</b></div>
+        <input type="range" id="px" min="128" max="4096" step="64" value="1024">
+        <div class="chips" style="margin:8px 0 12px"><button class="chip" data-px="512">512</button><button class="chip on" data-px="1024">1024</button><button class="chip" data-px="2048">2048</button><button class="chip" data-px="4096">4096 · print</button></div>
+        <label class="f"><span>File name</span><input class="in" id="fname" value="qr-code"></label>
+        <div class="btns">
+          <button class="btn main" data-dl="png">PNG</button><button class="btn" data-dl="svg">SVG</button><button class="btn" data-dl="jpg">JPG</button><button class="btn" data-dl="webp">WebP</button>
+        </div>
+        <div class="btns" style="margin-top:8px"><button class="btn sm" id="copy">Copy image</button><button class="btn sm" id="copyTxt">Copy content</button><button class="btn sm" id="reset">Reset design</button></div>
+        <div class="hint" style="margin-top:10px">SVG stays sharp at any size — best for printing and design apps.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="../shared/tool.js"></script>
+<script src="../shared/qr.js"></script>
+<script>
+var $ = T.$, KEY = 'oprx:qr:v1';
+var IC = {
+  url:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  text:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/>',
+  upi:'<path d="M6 4h12M6 9h12M6 4c7 0 7 10 0 10l8 7"/>',
+  vcard:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  tel:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  sms:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  wa:'<path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 9.5c.5 2.5 3 5 5.5 5.5l1.2-1.4-2-1-1 .8a5 5 0 0 1-2.1-2.1l.8-1-1-2z"/>',
+  geo:'<path d="M12 22s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+  event:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+  star:'<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 8H6"/>',
+  play:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>',
+  menu:'<path d="M7 2v20M4 2v6a3 3 0 0 0 6 0V2M17 2c-2 2-3 5-3 8h3v12"/>',
+  camera:'<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/>'
+};
+var TYPES = [
+  ['url', 'Link', [['url', 'Website link', 'https://your-website.com']]],
+  ['text', 'Text', [['text', 'Your text', 'Type anything…', 'area']]],
+  ['wifi', 'Wi‑Fi', [['ssid', 'Network name (SSID)', 'MyHomeWiFi'], ['pass', 'Password', ''], ['sec', 'Security', '', 'sel:WPA=WPA / WPA2 / WPA3|WEP=WEP|nopass=No password'], ['hid', 'Hidden network', '', 'chk']]],
+  ['upi', 'UPI pay', [['pa', 'UPI ID', 'yourname@okbank'], ['pn', 'Payee name', 'Your Name'], ['am', 'Amount in ₹ (optional)', 'Leave empty to let the payer type it', 'num'], ['tn', 'Note (optional)', 'For order #123']]],
+  ['vcard', 'Contact', [['fn', 'First name', ''], ['ln', 'Last name', ''], ['tel', 'Phone', '+91 98765 43210'], ['email', 'Email', ''], ['org', 'Company', ''], ['title', 'Job title', ''], ['web', 'Website', ''], ['adr', 'Address', '']]],
+  ['email', 'Email', [['to', 'Send to', 'hello@example.com'], ['sub', 'Subject', ''], ['body', 'Message', '', 'area']]],
+  ['tel', 'Call', [['num', 'Phone number', '+91 98765 43210']]],
+  ['sms', 'SMS', [['num', 'Phone number', '+91 98765 43210'], ['msg', 'Message', '', 'area']]],
+  ['wa', 'WhatsApp', [['num', 'WhatsApp number with country code', '91 98765 43210'], ['msg', 'Pre-filled message (optional)', 'Hi! I saw your QR code…', 'area']]],
+  ['geo', 'Location', [['lat', 'Latitude', '28.6139'], ['lng', 'Longitude', '77.2090'], ['q', 'Or a place / address (instead of lat, lng)', 'India Gate, New Delhi']]],
+  ['event', 'Event', [['title', 'Event name', ''], ['start', 'Starts', '', 'dt'], ['end', 'Ends', '', 'dt'], ['loc', 'Location', ''], ['desc', 'Details', '', 'area']]]
+];
+var DEF = { type:'url', data:{ url:{ url:'https://optaxer.github.io/opr-x-tools/' }, wifi:{ sec:'WPA' } },
+  dot:'rounded', dotScale:90, eye:'rounded', ball:'rounded', fgMode:'solid', c1:'#0a0a0a', c2:'#22c55e', angle:45, eyeSame:true, eyeC:'#0a0a0a', ballC:'#0a0a0a',
+  bg:'#ffffff', bgT:false, bgR:0, icon:'none', logoSize:22, logoPad:1, logoClear:true, logoPlate:true, plateC:'#ffffff', plateS:'round',
+  frame:'none', caption:'SCAN ME', font:'Arial, Helvetica, sans-serif', frameC:'#0a0a0a', textC:'#ffffff', ecl:'M', eclUser:false, margin:3, minV:0, mask:-1, px:1024, fname:'qr-code' };
+var S = load(), logoUrl = null;
+function load(){ try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.data) return Object.assign(JSON.parse(JSON.stringify(DEF)), s); } catch (e) {} return JSON.parse(JSON.stringify(DEF)); }
+var persist = T.debounce(function(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 400);
+
+/* ---------- content ---------- */
+function D(){ return S.data[S.type] || (S.data[S.type] = {}); }
+function esc(s){ return String(s || '').replace(/([\\;,:"])/g, '\\$1'); }
+function payload(){
+  var d = D(), t = S.type, v = function(k){ return String(d[k] || '').trim(); };
+  switch (t) {
+    case 'url': var u = v('url'); return u && !/^[a-z][a-z0-9+.-]*:/i.test(u) ? 'https://' + u : u;
+    case 'text': return d.text || '';
+    case 'wifi': if (!v('ssid')) return ''; return 'WIFI:T:' + (d.sec || 'WPA') + ';S:' + esc(v('ssid')) + ';' + (d.sec !== 'nopass' ? 'P:' + esc(d.pass || '') + ';' : '') + (d.hid ? 'H:true;' : '') + ';';
+    case 'upi': if (!v('pa')) return ''; var p = 'upi://pay?pa=' + encodeURIComponent(v('pa').replace(/\s/g, '')).replace(/%40/g, '@'); if (v('pn')) p += '&pn=' + encodeURIComponent(v('pn'));
+      if (v('am')) p += '&am=' + (+v('am')).toFixed(2); p += '&cu=INR'; if (v('tn')) p += '&tn=' + encodeURIComponent(v('tn')); return p;
+    case 'vcard': if (!v('fn') && !v('ln') && !v('tel') && !v('email')) return '';
+      var L = ['BEGIN:VCARD', 'VERSION:3.0', 'N:' + v('ln') + ';' + v('fn') + ';;;', 'FN:' + (v('fn') + ' ' + v('ln')).trim()];
+      if (v('org')) L.push('ORG:' + v('org')); if (v('title')) L.push('TITLE:' + v('title')); if (v('tel')) L.push('TEL;TYPE=CELL:' + v('tel'));
+      if (v('email')) L.push('EMAIL:' + v('email')); if (v('web')) L.push('URL:' + v('web')); if (v('adr')) L.push('ADR:;;' + v('adr') + ';;;;'); L.push('END:VCARD'); return L.join('\n');
+    case 'email': if (!v('to')) return ''; var q = []; if (v('sub')) q.push('subject=' + encodeURIComponent(v('sub'))); if (v('body')) q.push('body=' + encodeURIComponent(d.body)); return 'mailto:' + v('to') + (q.length ? '?' + q.join('&') : '');
+    case 'tel': return v('num') ? 'tel:' + v('num').replace(/[^\d+]/g, '') : '';
+    case 'sms': return v('num') ? 'SMSTO:' + v('num').replace(/[^\d+]/g, '') + ':' + (d.msg || '') : '';
+    case 'wa': var n = v('num').replace(/\D/g, ''); return n ? 'https://wa.me/' + n + (v('msg') ? '?text=' + encodeURIComponent(d.msg) : '') : '';
+    case 'geo': if (v('q')) return 'https://maps.google.com/?q=' + encodeURIComponent(v('q')); return v('lat') && v('lng') ? 'https://maps.google.com/?q=' + v('lat') + ',' + v('lng') : '';
+    case 'event': if (!v('title')) return ''; var f = function(x){ return x ? x.replace(/[-:]/g, '') + '00' : ''; };
+      var E = ['BEGIN:VEVENT', 'SUMMARY:' + v('title')]; if (v('start')) E.push('DTSTART:' + f(v('start'))); if (v('end')) E.push('DTEND:' + f(v('end'))); if (v('loc')) E.push('LOCATION:' + v('loc')); if (v('desc')) E.push('DESCRIPTION:' + v('desc')); E.push('END:VEVENT'); return E.join('\n');
+  }
+  return '';
+}
+function drawTypes(){
+  $('types').innerHTML = TYPES.map(function(t){ return '<button class="type' + (S.type === t[0] ? ' on' : '') + '" data-ty="' + t[0] + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IC[t[0]] + '</svg>' + t[1] + '</button>'; }).join('');
+}
+function drawFields(){
+  var t = TYPES.filter(function(x){ return x[0] === S.type; })[0], d = D(), h = '';
+  t[2].forEach(function(f){
+    var k = f[0], val = d[k] == null ? '' : d[k], kind = f[3] || 'text';
+    if (kind === 'chk') { h += '<label class="chk" style="margin-bottom:12px"><input type="checkbox" data-k="' + k + '"' + (val ? ' checked' : '') + '> ' + f[1] + '</label>'; return; }
+    h += '<label class="f"><span>' + f[1] + '</span>';
+    if (kind === 'area') h += '<textarea class="in" data-k="' + k + '" placeholder="' + T.esc(f[2]) + '">' + T.esc(val) + '</textarea>';
+    else if (kind.indexOf('sel:') === 0) h += '<select class="in" data-k="' + k + '">' + kind.slice(4).split('|').map(function(o){ var p = o.split('='); return '<option value="' + p[0] + '"' + (val === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>';
+    else h += '<input class="in" data-k="' + k + '" type="' + (kind === 'num' ? 'number' : kind === 'dt' ? 'datetime-local' : k === 'pass' ? 'text' : 'text') + '" placeholder="' + T.esc(f[2]) + '" value="' + T.esc(val) + '"' + (k === 'pass' ? ' autocomplete="off"' : '') + '>';
+    h += '</label>';
+  });
+  if (S.type === 'geo') h += '<button class="btn sm" id="myLoc" type="button">📍 Use my current location</button>';
+  if (S.type === 'upi') h += '<div class="hint">Works with GPay, PhonePe, Paytm, BHIM and every UPI app. Double-check the UPI ID — payments go straight to it.</div>';
+  if (S.type === 'wifi') h += '<div class="hint">Guests scan and join — no typing passwords. Nothing is sent anywhere; it’s all inside the code.</div>';
+  h += '<div class="cnt" id="cnt"></div>';
+  $('fields').innerHTML = h;
+  var ml = $('myLoc'); if (ml) ml.onclick = function(){ if (!navigator.geolocation) return T.toast('Location isn’t available here');
+    navigator.geolocation.getCurrentPosition(function(p){ d.lat = p.coords.latitude.toFixed(6); d.lng = p.coords.longitude.toFixed(6); d.q = ''; drawFields(); render(); }, function(){ T.toast('Couldn’t get your location'); }); };
+}
+$('types').onclick = function(e){ var b = e.target.closest('[data-ty]'); if (!b) return; S.type = b.dataset.ty; if (S.type === 'wifi' && !D().sec) D().sec = 'WPA';
+  var cap = { upi:'SCAN TO PAY', wifi:'JOIN WI-FI', vcard:'SAVE CONTACT' }[S.type]; if (cap && S.frame !== 'none' && /^(SCAN ME|SCAN TO PAY|JOIN WI-FI|SAVE CONTACT)$/.test(S.caption)) { S.caption = cap; $('caption').value = cap; }
+  drawTypes(); drawFields(); render(); };
+$('fields').addEventListener('input', function(e){ var k = e.target.dataset.k; if (!k) return; D()[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; render(); });
+$('fields').addEventListener('change', function(e){ var k = e.target.dataset.k; if (!k) return; D()[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; render(); });
+
+/* ---------- SVG renderer ---------- */
+function f3(v){ return +v.toFixed(3); }
+function rr(x, y, w, h, r){ // rounded rect path with radii [tl,tr,br,bl]
+  var a = r[0], b = r[1], c = r[2], d = r[3];
+  return 'M' + f3(x + a) + ' ' + f3(y) + 'H' + f3(x + w - b) + (b ? 'A' + b + ' ' + b + ' 0 0 1 ' + f3(x + w) + ' ' + f3(y + b) : '') + 'V' + f3(y + h - c) + (c ? 'A' + c + ' ' + c + ' 0 0 1 ' + f3(x + w - c) + ' ' + f3(y + h) : '') +
+    'H' + f3(x + d) + (d ? 'A' + d + ' ' + d + ' 0 0 1 ' + f3(x) + ' ' + f3(y + h - d) : '') + 'V' + f3(y + a) + (a ? 'A' + a + ' ' + a + ' 0 0 1 ' + f3(x + a) + ' ' + f3(y) : '') + 'Z';
+}
+function circ(cx, cy, r){ return 'M' + f3(cx - r) + ' ' + f3(cy) + 'a' + f3(r) + ' ' + f3(r) + ' 0 1 0 ' + f3(2 * r) + ' 0a' + f3(r) + ' ' + f3(r) + ' 0 1 0 ' + f3(-2 * r) + ' 0Z'; }
+function dotsPath(dark, n, st, ox, oy){
+  var p = '', s = st.dotScale / 100, i = (1 - s) / 2, x, y;
+  if (st.dot === 'vbars' || st.dot === 'hbars') {
+    var vert = st.dot === 'vbars';
+    for (var a = 0; a < n; a++) { var run = -1; for (var b = 0; b <= n; b++) { var on = b < n && (vert ? dark(a, b) : dark(b, a));
+      if (on && run < 0) run = b; if (!on && run >= 0) { var len = b - run, r0 = s / 2; p += vert ? rr(ox + a + i, oy + run + i, s, len - 2 * i, [r0, r0, r0, r0]) : rr(ox + run + i, oy + a + i, len - 2 * i, s, [r0, r0, r0, r0]); run = -1; } } }
+    return p;
+  }
+  for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
+    if (!dark(x, y)) continue; var X = ox + x, Y = oy + y;
+    switch (st.dot) {
+      case 'square': p += 'M' + f3(X + i) + ' ' + f3(Y + i) + 'h' + f3(s) + 'v' + f3(s) + 'h' + f3(-s) + 'Z'; break;
+      case 'dots': p += circ(X + .5, Y + .5, s / 2); break;
+      case 'diamond': var hh = s / 2 + .04; p += 'M' + f3(X + .5) + ' ' + f3(Y + .5 - hh) + 'L' + f3(X + .5 + hh) + ' ' + f3(Y + .5) + 'L' + f3(X + .5) + ' ' + f3(Y + .5 + hh) + 'L' + f3(X + .5 - hh) + ' ' + f3(Y + .5) + 'Z'; break;
+      case 'smooth': case 'classy': {
+        var u = dark(x, y - 1), dn = dark(x, y + 1), l = dark(x - 1, y), r = dark(x + 1, y), R = .5;
+        var rad = st.dot === 'smooth' ? [!u && !l ? R : 0, !u && !r ? R : 0, !dn && !r ? R : 0, !dn && !l ? R : 0] : [!u && !l ? R : 0, 0, !dn && !r ? R : 0, 0];
+        p += rr(X, Y, 1, 1, rad); break; }
+      default: var rd = s * .38; p += rr(X + i, Y + i, s, s, [rd, rd, rd, rd]);
+    }
+  }
+  return p;
+}
+function shape(kind, x, y, w, corner, outer){ // corner: 0 TL,1 TR,2 BL — for 'drop' orientation
+  var R = outer ? (kind === 'circle' ? w / 2 : kind === 'rounded' ? w * .3 : w * .42) : (kind === 'circle' ? w / 2 : kind === 'rounded' ? w * .24 : w * .38);
+  if (kind === 'square') return rr(x, y, w, w, [0, 0, 0, 0]);
+  if (kind === 'circle') return circ(x + w / 2, y + w / 2, w / 2);
+  if (kind === 'rounded') return rr(x, y, w, w, [R, R, R, R]);
+  if (kind === 'leaf') return rr(x, y, w, w, [R, 0, R, 0]);
+  if (kind === 'drop') return rr(x, y, w, w, corner === 0 ? [R, R, 0, R] : corner === 1 ? [R, R, R, 0] : [R, 0, R, R]);
+  if (kind === 'diamond') { var c = w / 2; return 'M' + f3(x + c) + ' ' + f3(y) + 'L' + f3(x + w) + ' ' + f3(y + c) + 'L' + f3(x + c) + ' ' + f3(y + w) + 'L' + f3(x) + ' ' + f3(y + c) + 'Z'; }
+  return rr(x, y, w, w, [0, 0, 0, 0]);
+}
+function eyesPath(n, st, ox, oy, part){
+  var p = ''; [[0, 0], [n - 7, 0], [0, n - 7]].forEach(function(c, k){ var X = ox + c[0], Y = oy + c[1];
+    if (part === 'frame') { var ek = st.eye === 'diamond' ? 'rounded' : st.eye; p += shape(ek, X, Y, 7, k, true) + shape(ek, X + 1, Y + 1, 5, k, false); }
+    else p += shape(st.ball, X + 2, Y + 2, 3, k, false); });
+  return p;
+}
+function iconURL(name, color){
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IC[name] + '</svg>');
+}
+function lum(hex){ var c = [1, 3, 5].map(function(i){ var v = parseInt(hex.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+function contrast(a, b){ var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+
+function buildSVG(st, q, opt){
+  opt = opt || {};
+  var n = q.size, m = st.margin, Q = n + 2 * m, id = 'q' + Math.random().toString(36).slice(2, 7);
+  var hasLogo = !opt.thumb && (st.icon !== 'none' || (st.icon === 'upload' && logoUrl)), logoSrc = null;
+  if (!opt.thumb) { if (st.icon === 'upload') logoSrc = logoUrl; else if (st.icon !== 'none') logoSrc = iconURL(st.icon, st.fgMode === 'solid' ? st.c1 : st.c1); }
+  hasLogo = !!logoSrc;
+  var ls = n * st.logoSize / 100, lp = st.logoPad, l0 = (n - ls) / 2 - lp, l1 = (n + ls) / 2 + lp;
+  function inEye(x, y){ return (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7); }
+  function inLogo(x, y){ return hasLogo && st.logoClear && x + 1 > l0 && x < l1 && y + 1 > l0 && y < l1; }
+  var dark = function(x, y){ return q.get(x, y) && !inEye(x, y) && !inLogo(x, y); };
+
+  // frame layout
+  var fr = st.frame, W = Q, H = Q, qx = 0, qy = 0, pad = Math.max(1.2, Q * .045), lab = Math.max(5, Q * .17), extra = '';
+  if (fr === 'card' || fr === 'banner') { W = Q + 2 * pad; H = Q + 2 * pad + lab; qx = pad; qy = fr === 'banner' ? pad + lab : pad; }
+  else if (fr === 'pill') { H = Q + lab * 1.15; }
+  else if (fr === 'border') { W = Q + 2 * pad; H = W; qx = qy = pad; }
+  var fill = st.fgMode === 'solid' ? st.c1 : 'url(#' + id + 'g)', defs = '';
+  if (st.fgMode === 'linear') { var a = (st.angle - 90) * Math.PI / 180, cx = qx + Q / 2, cy = qy + Q / 2, rx = Math.cos(a) * Q / 2, ry = Math.sin(a) * Q / 2;
+    defs += '<linearGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" x1="' + f3(cx - rx) + '" y1="' + f3(cy - ry) + '" x2="' + f3(cx + rx) + '" y2="' + f3(cy + ry) + '"><stop offset="0" stop-color="' + st.c1 + '"/><stop offset="1" stop-color="' + st.c2 + '"/></linearGradient>'; }
+  if (st.fgMode === 'radial') defs += '<radialGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" cx="' + f3(qx + Q / 2) + '" cy="' + f3(qy + Q / 2) + '" r="' + f3(Q * .6) + '"><stop offset="0" stop-color="' + st.c1 + '"/><stop offset="1" stop-color="' + st.c2 + '"/></radialGradient>';
+  var ox = qx + m, oy = qy + m, body = '';
+  if (fr === 'card' || fr === 'banner' || fr === 'border') {
+    var R = fr === 'border' ? pad * 1.2 : pad * 1.6; body += '<path d="' + rr(0, 0, W, H, [R, R, R, R]) + '" fill="' + st.frameC + '"/>';
+    if (!st.bgT || true) body += '<path d="' + rr(qx, qy, Q, Q, [st.bgR, st.bgR, st.bgR, st.bgR].map(function(v){ return Math.min(v, Q / 2); })) + '" fill="' + st.bg + '"/>';
+  } else if (!st.bgT) body += '<path d="' + rr(0, 0, Q, Q, [st.bgR, st.bgR, st.bgR, st.bgR].map(function(v){ return Math.min(v, Q / 2); })) + '" fill="' + st.bg + '"/>';
+  body += '<path d="' + dotsPath(dark, n, st, ox, oy) + '" fill="' + fill + '"/>';
+  body += '<path fill-rule="evenodd" d="' + eyesPath(n, st, ox, oy, 'frame') + '" fill="' + (st.eyeSame ? fill : st.eyeC) + '"/>';
+  body += '<path d="' + eyesPath(n, st, ox, oy, 'ball') + '" fill="' + (st.eyeSame ? fill : st.ballC) + '"/>';
+  if (hasLogo) {
+    var lx = ox + (n - ls) / 2, ly = oy + (n - ls) / 2;
+    if (st.logoPlate) { var pp = Math.min(lp, 1) * .8 + .3, px0 = lx - pp, pw = ls + 2 * pp;
+      body += st.plateS === 'circle' ? '<path d="' + circ(px0 + pw / 2, ly - pp + pw / 2, pw / 2) + '" fill="' + st.plateC + '"/>' : '<path d="' + rr(px0, ly - pp, pw, pw, st.plateS === 'round' ? [pw * .22, pw * .22, pw * .22, pw * .22] : [0, 0, 0, 0]) + '" fill="' + st.plateC + '"/>'; }
+    var ins = st.icon === 'upload' ? 0 : ls * .14;
+    body += '<image href="' + logoSrc + '" x="' + f3(lx + ins) + '" y="' + f3(ly + ins) + '" width="' + f3(ls - 2 * ins) + '" height="' + f3(ls - 2 * ins) + '" preserveAspectRatio="xMidYMid meet"/>';
+  }
+  if (fr !== 'none' && fr !== 'border' && st.caption) {
+    var fs = lab * .46, ty, tx = W / 2, maxW;
+    if (fr === 'pill') { var pw2 = Q * .82, ph = lab * .9, py = Q + lab * .2; body += '<path d="' + rr((W - pw2) / 2, py, pw2, ph, [ph / 2, ph / 2, ph / 2, ph / 2]) + '" fill="' + st.frameC + '"/>'; ty = py + ph / 2; maxW = pw2 - ph; fs = ph * .48; }
+    else { ty = fr === 'banner' ? pad + lab / 2 : qy + Q + (H - qy - Q) / 2; maxW = W - 2 * pad; }
+    var est = st.caption.length * fs * .64, fit = est > maxW ? ' textLength="' + f3(maxW) + '" lengthAdjust="spacingAndGlyphs"' : '';
+    body += '<text x="' + f3(tx) + '" y="' + f3(ty) + '" dy=".35em" text-anchor="middle" font-family="' + T.esc(st.font) + '" font-weight="800" font-size="' + f3(fs) + '" letter-spacing="' + f3(fs * .06) + '" fill="' + st.textC + '"' + fit + '>' + T.esc(st.caption) + '</text>';
+  }
+  var size = opt.px ? ' width="' + opt.px + '" height="' + Math.round(opt.px * H / W) + '"' : '';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + f3(W) + ' ' + f3(H) + '"' + size + ' shape-rendering="geometricPrecision">' + (defs ? '<defs>' + defs + '</defs>' : '') + body + '</svg>';
+}
+
+/* ---------- render + checks ---------- */
+var cur = { svg:'', q:null, text:'' };
+function render(){
+  persist();
+  var text = payload(), box = $('qrbox');
+  $('cnt') && ($('cnt').textContent = text ? new TextEncoder().encode(text).length + ' bytes' : '');
+  if (!text) { cur.q = null; box.innerHTML = '<div style="text-align:center;color:#555;padding:40px 10px"><div style="font-size:40px;margin-bottom:8px">▦</div>Fill in the details to create your QR code</div>'; $('meta').innerHTML = ''; $('scan').innerHTML = ''; return; }
+  var q; try { q = QR.encode(text, S.ecl, +S.mask, +S.minV || 1); } catch (e) { $('scan').innerHTML = '<div class="scan bad"><span>⚠️</span><div><b>' + T.esc(e.message) + '</b></div></div>'; return; }
+  cur = { q:q, text:text, svg:buildSVG(S, q) };
+  var changed = box.dataset.v !== String(q.size) + S.dot; box.innerHTML = cur.svg; box.dataset.v = String(q.size) + S.dot;
+  if (changed) { box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash'); }
+  $('meta').innerHTML = '<span>Version ' + q.version + ' · ' + q.size + '×' + q.size + '</span><span>Error correction ' + q.ecl + '</span><span>' + q.bytes + ' / ' + q.capacity + ' bytes</span><span>Mask ' + q.mask + '</span>';
+  checks(q);
+}
+var verify = T.debounce(async function(text){
+  if (!('BarcodeDetector' in window)) return;
+  try { var fm = await BarcodeDetector.getSupportedFormats(); if (fm.indexOf('qr_code') < 0) return;
+    var c = await toCanvas(512, 'image/png', true), r = await new BarcodeDetector({ formats:['qr_code'] }).detect(c);
+    var el = $('vfy'); if (!el || text !== cur.text) return;
+    el.innerHTML = r.length && r[0].rawValue === text ? '✅ Test-scanned in your browser: reads correctly.' : '⚠️ A test scan in your browser could not read it — try a simpler style or stronger contrast.';
+  } catch (e) {}
+}, 700);
+function checks(q){
+  var warn = [], bad = [], bg = S.bgT ? '#ffffff' : S.bg, cols = [S.c1].concat(S.fgMode !== 'solid' ? [S.c2] : []).concat(S.eyeSame ? [] : [S.eyeC, S.ballC]);
+  var minC = Math.min.apply(null, cols.map(function(c){ return contrast(c, bg); }));
+  if (minC < 2.2) bad.push('Very low contrast between dots and background — most phones won’t read it.'); else if (minC < 3.5) warn.push('Contrast is a bit low — use darker dots or a lighter background.');
+  if (cols.some(function(c){ return lum(c) > lum(bg) + .05; })) warn.push('Light dots on a dark background — some older scanner apps can’t read inverted codes.');
+  if (S.bgT) warn.push('Transparent background — make sure it’s placed on a light surface.');
+  var hasLogo = S.icon !== 'none' && !(S.icon === 'upload' && !logoUrl);
+  if (hasLogo && S.logoClear) { var cov = Math.pow((q.size * S.logoSize / 100 + 2 * S.logoPad) / q.size, 2), capE = { L:.07, M:.15, Q:.25, H:.3 }[q.ecl];
+    if (cov > capE * .9) bad.push('The logo hides more than error correction ' + q.ecl + ' can repair. Make it smaller or set error correction to H.'); else if (cov > capE * .65) warn.push('Logo is close to the limit — test-scan before printing.'); }
+  if (S.margin < 2 && S.frame === 'none') warn.push('Keep at least 2 modules of margin so scanners can find the edges.');
+  if (S.dotScale < 65) warn.push('Very small dots are harder to scan from far away.');
+  if (q.version > 20) warn.push('Very dense code — print it large or shorten the content.');
+  var cls = bad.length ? 'bad' : warn.length ? 'warn' : 'ok', title = bad.length ? 'Might not scan' : warn.length ? 'Should scan — a few tips' : 'Looks great — easy to scan';
+  $('scan').innerHTML = '<div class="scan ' + cls + '"><span>' + (bad.length ? '⛔' : warn.length ? '💡' : '✅') + '</span><div><b>' + title + '</b>' +
+    (bad.concat(warn).length ? '<ul>' + bad.concat(warn).map(function(w){ return '<li>' + w + '</li>'; }).join('') + '</ul>' : '') + '<div id="vfy" style="margin-top:4px;opacity:.85"></div></div></div>';
+  verify(cur.text);
+}
+
+/* ---------- export ---------- */
+function toCanvas(px, type, forScan){
+  return new Promise(function(ok, no){
+    var svg = buildSVG(S, cur.q, { px:px }), img = new Image(), url = URL.createObjectURL(new Blob([svg], { type:'image/svg+xml' }));
+    img.onload = function(){ var c = document.createElement('canvas'); c.width = img.width || px; c.height = img.height || px; var x = c.getContext('2d');
+      if (type === 'image/jpeg' || forScan) { x.fillStyle = forScan ? (S.bgT ? '#ffffff' : S.bg) : (S.bgT ? '#ffffff' : S.bg); x.fillRect(0, 0, c.width, c.height); }
+      x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c); };
+    img.onerror = function(){ URL.revokeObjectURL(url); no(new Error('Could not draw the image')); }; img.src = url;
+  });
+}
+document.querySelectorAll('[data-dl]').forEach(function(b){ b.onclick = async function(){
+  if (!cur.q) return T.toast('Fill in the details first');
+  var k = b.dataset.dl, name = (S.fname || 'qr-code').replace(/[\\/:*?"<>|]+/g, '_');
+  try {
+    if (k === 'svg') { T.saveBlob(new Blob([buildSVG(S, cur.q)], { type:'image/svg+xml' }), name + '.svg'); }
+    else { var type = { png:'image/png', jpg:'image/jpeg', webp:'image/webp' }[k], c = await toCanvas(S.px, type); T.saveBlob(await T.canvasBlob(c, type, .95), name + '.' + k); }
+    T.toast('Downloaded ' + name + '.' + k + ' ✓');
+  } catch (e) { T.toast(e.message); }
+}; });
+$('copy').onclick = async function(){ if (!cur.q) return; try { var c = await toCanvas(Math.min(S.px, 1024), 'image/png'), b = await T.canvasBlob(c, 'image/png'); await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); T.toast('QR image copied — paste it anywhere'); } catch (e) { T.toast('Your browser blocked copying images — use Download instead'); } };
+$('copyTxt').onclick = function(){ if (!cur.text) return; navigator.clipboard.writeText(cur.text).then(function(){ T.toast('Content copied'); }, function(){ T.toast('Copy blocked by the browser'); }); };
+
+/* ---------- design controls ---------- */
+var DOTS = [['square','Square'],['rounded','Rounded'],['dots','Dots'],['smooth','Smooth'],['classy','Classy'],['diamond','Diamond'],['vbars','Lines ↕'],['hbars','Lines ↔']];
+var EYES = [['square','Square'],['rounded','Rounded'],['circle','Circle'],['leaf','Leaf'],['drop','Drop']];
+var BALLS = [['square','Square'],['rounded','Rounded'],['circle','Circle'],['leaf','Leaf'],['drop','Drop'],['diamond','Diamond']];
+var FRAMES = [['none','None'],['card','Card'],['banner','Banner'],['pill','Pill'],['border','Border']];
+var ICONS = ['none','upload','url','wifi','upi','tel','email','wa','geo','vcard','heart','star','cart','play','menu','camera','event'];
+var SAMPLE = (function(){ var s = [[1,1,0,1,0],[0,1,1,1,0],[1,0,1,0,1],[1,1,1,0,1],[0,1,0,1,1]]; return function(x, y){ return y >= 0 && y < 5 && x >= 0 && x < 5 && !!s[y][x]; }; })();
+function drawDesign(){
+  $('dotTiles').innerHTML = DOTS.map(function(d){ var st = Object.assign({}, S, { dot:d[0] });
+    return '<button class="tile' + (S.dot === d[0] ? ' on' : '') + '" data-dot="' + d[0] + '"><div><svg viewBox="-.5 -.5 6 6"><path d="' + dotsPath(SAMPLE, 5, st, 0, 0) + '" fill="currentColor"/></svg><small>' + d[1] + '</small></div></button>'; }).join('');
+  $('eyeTiles').innerHTML = EYES.map(function(d){ return '<button class="tile' + (S.eye === d[0] ? ' on' : '') + '" data-eye="' + d[0] + '"><div><svg viewBox="-1 -1 9 9"><path fill-rule="evenodd" d="' + shape(d[0], 0, 0, 7, 0, true) + shape(d[0], 1, 1, 5, 0, false) + '" fill="currentColor"/><path d="' + shape('square', 2, 2, 3, 0) + '" fill="currentColor" opacity=".35"/></svg><small>' + d[1] + '</small></div></button>'; }).join('');
+  $('ballTiles').innerHTML = BALLS.map(function(d){ return '<button class="tile' + (S.ball === d[0] ? ' on' : '') + '" data-ball="' + d[0] + '"><div><svg viewBox="-1 -1 9 9"><path fill-rule="evenodd" d="' + shape('square', 0, 0, 7, 0, true) + shape('square', 1, 1, 5, 0) + '" fill="currentColor" opacity=".35"/><path d="' + shape(d[0], 2, 2, 3, 0, false) + '" fill="currentColor"/></svg><small>' + d[1] + '</small></div></button>'; }).join('');
+  $('frameTiles').innerHTML = FRAMES.map(function(d){ var pv = { none:'<rect x="4" y="4" width="16" height="16" rx="1" fill="currentColor" opacity=".5"/>', card:'<rect x="3" y="1" width="18" height="22" rx="3" fill="currentColor"/><rect x="5" y="3" width="14" height="14" rx="1" fill="#0b0e09"/><rect x="8" y="19" width="8" height="2" rx="1" fill="#0b0e09"/>',
+      banner:'<rect x="3" y="1" width="18" height="22" rx="3" fill="currentColor"/><rect x="5" y="7" width="14" height="14" rx="1" fill="#0b0e09"/><rect x="8" y="3" width="8" height="2" rx="1" fill="#0b0e09"/>', pill:'<rect x="5" y="1" width="14" height="14" rx="1" fill="currentColor" opacity=".5"/><rect x="4" y="17" width="16" height="5" rx="2.5" fill="currentColor"/>', border:'<rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor"/><rect x="4.5" y="4.5" width="15" height="15" rx="1" fill="#0b0e09"/>' }[d[0]];
+    return '<button class="tile' + (S.frame === d[0] ? ' on' : '') + '" data-frame="' + d[0] + '"><div><svg viewBox="0 0 24 24" style="width:34px;margin:auto">' + pv + '</svg><small>' + d[1] + '</small></div></button>'; }).join('');
+  $('iconTiles').innerHTML = ICONS.map(function(k){ var inner = k === 'none' ? '<path d="M5 5l14 14M19 5L5 19" stroke-width="1.5" opacity=".5"/>' : k === 'upload' ? '<path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>' : IC[k];
+    return '<button class="tile' + (S.icon === k ? ' on' : '') + '" data-icon="' + k + '" title="' + k + '"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg></button>'; }).join('');
+}
+['dotTiles','eyeTiles','ballTiles','frameTiles','iconTiles'].forEach(function(id){ $(id).onclick = function(e){
+  var b = e.target.closest('.tile'); if (!b) return;
+  if (b.dataset.dot) S.dot = b.dataset.dot; if (b.dataset.eye) S.eye = b.dataset.eye; if (b.dataset.ball) S.ball = b.dataset.ball;
+  if (b.dataset.frame) { S.frame = b.dataset.frame; if (S.frame !== 'none' && S.frame !== 'border' && contrast(S.frameC, S.textC) < 2) { S.textC = lum(S.frameC) > .4 ? '#0a0a0a' : '#ffffff'; T.setColor($('textC'), S.textC); } }
+  if (b.dataset.icon) { if (b.dataset.icon === 'upload' && !logoUrl) { $('logoFile').click(); return; } S.icon = b.dataset.icon; autoEcl(); }
+  drawDesign(); render(); }; });
+function autoEcl(){ if (S.eclUser) return; S.ecl = S.icon !== 'none' ? 'H' : 'M'; T.segSet($('ecl'), S.ecl); }
+$('logoFile').onchange = async function(){
+  var f = this.files[0]; this.value = ''; if (!f) return;
+  try { var img = await T.loadImage(f), k = Math.min(1, 512 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    logoUrl = c.toDataURL('image/png'); $('logoPrev').innerHTML = '<img src="' + logoUrl + '" alt="">'; S.icon = 'upload'; autoEcl(); drawDesign(); render(); T.toast('Logo added — error correction set to H');
+  } catch (e) { T.toast(e.message); }
+};
+$('tabs').onclick = function(e){ var b = e.target.closest('button'); if (!b) return; [].forEach.call(this.children, function(x){ x.classList.toggle('on', x === b); });
+  document.querySelectorAll('.pane').forEach(function(p){ p.hidden = p.dataset.p !== b.dataset.t; }); };
+
+function bindRange(id, key, label, fmt){ var el = $(id); el.value = S[key]; T.paintRange(el); if (label) $(label).textContent = fmt(S[key]);
+  el.addEventListener('input', function(){ S[key] = +el.value; if (label) $(label).textContent = fmt(S[key]); render(); }); }
+function bindColor(id, key){ var el = $(id); T.setColor(el, S[key]); el.addEventListener('input', function(){ S[key] = el.value; render(); }); }
+function bindChk(id, key, after){ var el = $(id); el.checked = !!S[key]; el.onchange = function(){ S[key] = el.checked; if (after) after(); render(); }; }
+T.initRanges(); T.initColors();
+bindRange('dotScale', 'dotScale', 'dsVal', function(v){ return v + '%'; });
+bindRange('angle', 'angle', 'angVal', function(v){ return v + '°'; });
+bindRange('bgR', 'bgR', 'bgrVal', function(v){ return v; });
+bindRange('logoSize', 'logoSize', 'lsVal', function(v){ return v + '%'; });
+bindRange('logoPad', 'logoPad', 'lpVal', function(v){ return v; });
+bindRange('margin', 'margin', 'mVal', function(v){ return v; });
+bindRange('minV', 'minV', 'vVal', function(v){ return v ? v : 'Auto'; });
+bindRange('px', 'px', 'pxVal', function(v){ return v + ' px'; });
+['c1','c2','eyeC','ballC','bg','plateC','frameC','textC'].forEach(function(k){ bindColor(k, k); });
+bindChk('eyeSame', 'eyeSame', function(){ $('eyeCols').hidden = S.eyeSame; });
+bindChk('bgT', 'bgT'); bindChk('logoClear', 'logoClear'); bindChk('logoPlate', 'logoPlate');
+$('plateS').value = S.plateS; $('plateS').onchange = function(){ S.plateS = this.value; render(); };
+$('font').value = S.font; $('font').onchange = function(){ S.font = this.value; render(); };
+$('caption').value = S.caption; $('caption').oninput = function(){ S.caption = this.value; if (S.frame === 'none') { S.frame = 'card'; drawDesign(); } render(); };
+document.querySelectorAll('[data-cap]').forEach(function(c){ c.onclick = function(){ S.caption = $('caption').value = c.dataset.cap; if (S.frame === 'none') S.frame = 'card'; drawDesign(); render(); }; });
+$('mask').value = S.mask; $('mask').onchange = function(){ S.mask = +this.value; render(); };
+$('fname').value = S.fname; $('fname').oninput = function(){ S.fname = this.value; persist(); };
+document.querySelectorAll('[data-px]').forEach(function(c){ c.onclick = function(){ S.px = +c.dataset.px; $('px').value = S.px; T.paintRange($('px')); $('pxVal').textContent = S.px + ' px'; document.querySelectorAll('[data-px]').forEach(function(x){ x.classList.toggle('on', x === c); }); persist(); }; });
+$('px').addEventListener('input', function(){ document.querySelectorAll('[data-px]').forEach(function(x){ x.classList.toggle('on', +x.dataset.px === S.px); }); });
+T.seg($('fgMode'), function(v){ S.fgMode = v; fgUI(); render(); });
+T.seg($('ecl'), function(v){ S.ecl = v; S.eclUser = true; render(); });
+function fgUI(){ T.segSet($('fgMode'), S.fgMode); $('c2w').hidden = S.fgMode === 'solid'; $('angW').hidden = S.fgMode !== 'linear'; $('c1l').textContent = S.fgMode === 'solid' ? 'Colour' : 'First colour'; $('eyeCols').hidden = S.eyeSame; }
+
+var PALS = [['#0a0a0a','#ffffff'],['#14532d','#ffffff'],['#1e3a8a','#ffffff'],['#7c2d12','#fff7ed'],['#581c87','#faf5ff'],['#0a0a0a','#d4ff3b'],['#be123c','#fff1f2'],['#0f766e','#f0fdfa']];
+$('pals').innerHTML = PALS.map(function(p, i){ return '<button class="chip" data-pal="' + i + '" style="display:inline-flex;align-items:center;gap:6px"><i style="width:14px;height:14px;border-radius:4px;background:' + p[0] + ';border:2px solid ' + p[1] + '"></i>' + p[0].toUpperCase() + '</button>'; }).join('');
+$('pals').onclick = function(e){ var b = e.target.closest('[data-pal]'); if (!b) return; var p = PALS[+b.dataset.pal]; S.fgMode = 'solid'; S.c1 = p[0]; S.bg = p[1]; S.bgT = false; syncAll(); render(); };
+
+var TPL = [
+  ['Classic', { dot:'square', eye:'square', ball:'square', fgMode:'solid', c1:'#000000', bg:'#ffffff', dotScale:100, eyeSame:true, frame:'none' }],
+  ['OPR Lime', { dot:'smooth', eye:'rounded', ball:'rounded', fgMode:'solid', c1:'#0a0a0a', bg:'#d4ff3b', dotScale:100, eyeSame:true, frame:'card', frameC:'#0a0a0a', textC:'#d4ff3b' }],
+  ['Ocean', { dot:'dots', eye:'circle', ball:'circle', fgMode:'linear', c1:'#0369a1', c2:'#1e3a8a', angle:135, bg:'#ffffff', dotScale:88, eyeSame:true, frame:'none' }],
+  ['Sunset', { dot:'classy', eye:'leaf', ball:'leaf', fgMode:'linear', c1:'#c2410c', c2:'#9f1239', angle:45, bg:'#fff7ed', dotScale:100, eyeSame:true, frame:'pill', frameC:'#9f1239', textC:'#ffffff' }],
+  ['Royal', { dot:'diamond', eye:'drop', ball:'drop', fgMode:'radial', c1:'#6d28d9', c2:'#1e1b4b', bg:'#faf5ff', dotScale:92, eyeSame:true, frame:'none' }],
+  ['Forest', { dot:'vbars', eye:'rounded', ball:'circle', fgMode:'linear', c1:'#166534', c2:'#14532d', angle:90, bg:'#f0fdf4', dotScale:80, eyeSame:true, frame:'banner', frameC:'#166534', textC:'#ffffff' }],
+  ['Rose dots', { dot:'dots', eye:'rounded', ball:'circle', fgMode:'solid', c1:'#9f1239', bg:'#fff1f2', dotScale:80, eyeSame:false, eyeC:'#be123c', ballC:'#4c0519', frame:'none' }],
+  ['Midnight', { dot:'rounded', eye:'square', ball:'diamond', fgMode:'solid', c1:'#0f172a', bg:'#ffffff', dotScale:90, eyeSame:false, eyeC:'#0f172a', ballC:'#e11d48', frame:'border', frameC:'#0f172a' }]
+];
+function drawTpls(){ var q = QR.encode('OPR X', 'L'); $('tpls').innerHTML = TPL.map(function(t, i){ var st = Object.assign({}, DEF, t[1], { margin:2, icon:'none', caption:'SCAN' });
+  return '<button class="tile tpl" data-tpl="' + i + '"><div style="width:100%">' + buildSVG(st, q, { thumb:true }) + '<small>' + t[0] + '</small></div></button>'; }).join(''); }
+$('tpls').onclick = function(e){ var b = e.target.closest('[data-tpl]'); if (!b) return; Object.assign(S, TPL[+b.dataset.tpl][1]); [].forEach.call(this.children, function(x){ x.classList.toggle('on', x === b); }); syncAll(); render(); };
+$('reset').onclick = function(){ var keep = { type:S.type, data:S.data, fname:S.fname, px:S.px }; S = Object.assign(JSON.parse(JSON.stringify(DEF)), keep); logoUrl = null; $('logoPrev').innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5f6857" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>'; syncAll(); render(); T.toast('Design reset'); };
+function syncAll(){
+  ['c1','c2','eyeC','ballC','bg','plateC','frameC','textC'].forEach(function(k){ T.setColor($(k), S[k]); });
+  [['dotScale','dsVal','%'],['angle','angVal','°'],['bgR','bgrVal',''],['logoSize','lsVal','%'],['logoPad','lpVal',''],['margin','mVal','']].forEach(function(r){ $(r[0]).value = S[r[0]]; T.paintRange($(r[0])); $(r[1]).textContent = S[r[0]] + r[2]; });
+  $('eyeSame').checked = S.eyeSame; $('bgT').checked = S.bgT; $('logoClear').checked = S.logoClear; $('logoPlate').checked = S.logoPlate; $('caption').value = S.caption;
+  if (S.icon === 'upload' && !logoUrl) S.icon = 'none';
+  T.segSet($('ecl'), S.ecl); fgUI(); drawDesign();
+}
+
+drawTypes(); drawFields(); drawTpls(); syncAll(); render();
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 <br>
 
 <a href="https://readme-typing-svg.demolab.com">
-  <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=700&size=24&duration=2800&pause=900&color=B6FF3B&center=true&vCenter=true&width=640&lines=Clean+10%2C000%2B+Gmail+emails+in+seconds;Build+an+ATS-friendly+CV+in+minutes;Bank+%26+payment+emails+stay+protected;No+installs.+No+servers.+Always+free." alt="Typing animation">
+  <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=700&size=24&duration=2800&pause=900&color=B6FF3B&center=true&vCenter=true&width=640&lines=Clean+10%2C000%2B+Gmail+emails+in+seconds;Build+an+ATS-friendly+CV+in+minutes;Compress+%26+resize+photos+for+any+form;Custom+QR+codes+%26+barcodes+in+seconds;Bank+%26+payment+emails+stay+protected;No+installs.+No+servers.+Always+free." alt="Typing animation">
 </a>
 
 <br><br>
@@ -15,6 +15,14 @@
 <a href="https://optaxer.github.io/opr-x-tools/tools/gmail-cleaner/"><img src="https://img.shields.io/badge/✉️_Gmail_Cleaner-22c55e?style=for-the-badge&labelColor=0a0a0a" alt="Open Gmail Cleaner"></a>
 &nbsp;
 <a href="https://optaxer.github.io/opr-x-tools/tools/cv-maker/"><img src="https://img.shields.io/badge/📄_ATS_CV_Maker-facc15?style=for-the-badge&labelColor=0a0a0a" alt="Open ATS CV Maker"></a>
+<br>
+<a href="https://optaxer.github.io/opr-x-tools/tools/image-compressor/"><img src="https://img.shields.io/badge/🗜️_Image_Compressor-22c55e?style=for-the-badge&labelColor=0a0a0a" alt="Open Image Compressor"></a>
+&nbsp;
+<a href="https://optaxer.github.io/opr-x-tools/tools/image-resizer/"><img src="https://img.shields.io/badge/📐_Image_Resizer-b6ff3b?style=for-the-badge&labelColor=0a0a0a" alt="Open Image Resizer"></a>
+&nbsp;
+<a href="https://optaxer.github.io/opr-x-tools/tools/qr-generator/"><img src="https://img.shields.io/badge/🔳_QR_Code_Generator-facc15?style=for-the-badge&labelColor=0a0a0a" alt="Open QR Code Generator"></a>
+&nbsp;
+<a href="https://optaxer.github.io/opr-x-tools/tools/barcode-generator/"><img src="https://img.shields.io/badge/▥_Barcode_Generator-22c55e?style=for-the-badge&labelColor=0a0a0a" alt="Open Barcode Generator"></a>
 
 <br>
 
@@ -41,6 +49,14 @@ No sign-ups, no downloads, no ads. Open a link, click once, done.
 **✉️ Gmail Cleaner** — see every Gmail category, filter by sender or email type, and move thousands of emails to Trash with a live progress counter, while bank, payment and certificate emails stay protected.
 
 **📄 ATS CV Maker** — answer a short questionnaire, check your ATS score against a job post, and download a clean CV as **.pdf**, **.docx** or **.txt**.
+
+**🗜️ Image Compressor** — shrink photos by quality or to an exact size (*“under 50 KB”*), compare before/after, batch + ZIP.
+
+**📐 Image Resizer** — pixels, percent, cm/inch + DPI or 40+ presets (Instagram, YouTube, passport, SSC photo, signature).
+
+**🔳 QR Code Generator** — links, Wi-Fi, UPI, contacts, WhatsApp… with custom dots, corners, gradients, logo and frames.
+
+**▥ Barcode Generator** — Code 128, EAN-13, UPC-A, EAN-8, Code 39, ITF-14 — single, batch or printable label sheets.
 
 </td>
 <td width="50%" valign="top">
@@ -159,6 +175,46 @@ flowchart LR
     style I fill:#b6ff3b,stroke:#b6ff3b,color:#0a0a0a
 ```
 
+## 🖼️ Image Compressor & Image Resizer
+
+> Two separate tools for every photo chore — exam forms, job portals, social media and print. **Images never leave your device.**
+
+<div align="center">
+<a href="https://optaxer.github.io/opr-x-tools/tools/image-compressor/"><img src="https://img.shields.io/badge/🗜️_Compress_images-22c55e?style=for-the-badge&labelColor=0a0a0a" alt="Compress images"></a>
+&nbsp;
+<a href="https://optaxer.github.io/opr-x-tools/tools/image-resizer/"><img src="https://img.shields.io/badge/📐_Resize_images-b6ff3b?style=for-the-badge&labelColor=0a0a0a" alt="Resize images"></a>
+</div>
+
+| 🗜️ Image Compressor | 📐 Image Resizer |
+|---|---|
+| **By quality** (slider + presets) or **target size** in KB/MB | Resize by **pixels**, **percent**, **cm / mm / inch + DPI** or **40+ presets** |
+| Auto-shrinks dimensions if a target size needs it | Presets: Instagram, YouTube, LinkedIn, passport 35×45 mm, SSC photo, signature, A4… |
+| Output as **JPG, WebP, PNG** or the same format | **Fill (crop)** with a focus point, **fit with border**, or stretch |
+| **Before / after** drag slider to compare | **Rotate & flip**, never-upscale option |
+| Keeps the original if it is already smaller | Max file size (KB), quality, background colour |
+| Batch, drag & drop, paste with `Ctrl+V`, **ZIP download** | Print **DPI saved inside** JPG/PNG · batch + ZIP · `{name}-{w}x{h}` file names |
+
+## 🔳 QR Code Generator & ▥ Barcode Generator
+
+<div align="center">
+<a href="https://optaxer.github.io/opr-x-tools/tools/qr-generator/"><img src="https://img.shields.io/badge/🔳_Make_a_QR_code-facc15?style=for-the-badge&labelColor=0a0a0a" alt="Make a QR code"></a>
+&nbsp;
+<a href="https://optaxer.github.io/opr-x-tools/tools/barcode-generator/"><img src="https://img.shields.io/badge/▥_Make_a_barcode-22c55e?style=for-the-badge&labelColor=0a0a0a" alt="Make a barcode"></a>
+</div>
+
+| 🔳 QR Code Generator | ▥ Barcode Generator |
+|---|---|
+| **11 types:** link, text, Wi-Fi, **UPI pay**, contact card, email, call, SMS, WhatsApp, location, event | **7 formats:** Code 128, EAN-13, UPC-A, EAN-8, Code 39, ITF-14, Interleaved 2 of 5 |
+| **8 dot styles**, 5 corner frames, 6 corner centres, dot size | **Automatic check digits** + clear validation messages |
+| Solid, **linear or radial gradient**, separate corner colours | Bar width & height, quiet zone, wide:narrow ratio, bearer bars, GS1-128 |
+| **Logo** upload or 15 built-in icons, plate, auto error-correction H | Text: position, alignment, font, size, bold, override + **label above** |
+| **Frames** with captions (*SCAN ME, SCAN TO PAY…*), 8 templates | Colours, transparent background, **rotate 90/180/270°** |
+| Live **scannability check** (contrast, logo size, margin) | **Batch** with number sequences → ZIP, or **print label sheets** |
+| **PNG · SVG · JPG · WebP** up to 4096 px, copy to clipboard | **PNG · SVG · JPG** at 1×–4×, copy to clipboard |
+
+> [!NOTE]
+> These are **static** codes — the content lives inside the code itself, so they **never expire** and there is no tracking.
+
 ---
 
 ## 🗂️ Project structure
@@ -173,8 +229,13 @@ flowchart LR
  ┗ 📂 tools
    ┣ 📂 gmail-cleaner
    ┃ ┗ 📄 index.html             ← animated launch page → opens the app
-   ┗ 📂 cv-maker
-     ┗ 📄 index.html             ← ATS CV Maker (runs fully in the browser)
+   ┣ 📂 cv-maker
+   ┃ ┗ 📄 index.html             ← ATS CV Maker (runs fully in the browser)
+   ┣ 📂 image-compressor         ← compress by quality or target size
+   ┣ 📂 image-resizer            ← pixels · percent · cm/inch · presets
+   ┣ 📂 qr-generator             ← custom QR codes
+   ┣ 📂 barcode-generator        ← 1D barcodes, batch & print
+   ┗ 📂 shared                   ← shared theme (tool.css), helpers (tool.js), QR encoder (qr.js)
 ```
 
 <details>
@@ -185,6 +246,12 @@ flowchart LR
 **Is it free?** Yes — every tool is completely free, no ads.
 
 **Is my CV data uploaded anywhere?** No. The CV Maker builds your PDF, Word and text files inside your browser. Answers are saved only on your device — use **Start over** to clear them.
+
+**Are my photos uploaded?** No. The image tools compress and resize inside your browser — nothing is sent anywhere.
+
+**Do the QR codes expire?** Never. They are static: the link or text is stored inside the code itself, with no redirect or tracking.
+
+**Can I use the EAN-13 barcodes on products in shops?** The tool draws a correct barcode for any number, but real retail numbers must be registered with GS1 India (or your country's GS1).
 
 **Will an ATS read my CV?** Yes — it uses a single column, standard headings, real text (no images or tables) and common fonts, which applicant tracking systems parse reliably.
 
@@ -205,6 +272,8 @@ flowchart LR
 - [x] 🏠 Animated OPR X Tools homepage
 - [x] ✉️ Gmail Cleaner with filters, protection and live progress
 - [x] 📄 ATS CV Maker with PDF, Word & text export
+- [x] 🗜️ Image Compressor & 📐 Image Resizer
+- [x] 🔳 QR Code Generator & ▥ Barcode Generator
 - [x] 🟢 Lime & black theme across every tool
 - [ ] 🧰 More tools — coming soon
 - [ ] 🌙 More themes
