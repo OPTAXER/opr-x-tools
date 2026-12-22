@@ -1,0 +1,217 @@
+<div align="center">
+
+<img src="assets/banner.svg" alt="OPR X Tools" width="100%">
+
+<br>
+
+<a href="https://readme-typing-svg.demolab.com">
+  <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=700&size=24&duration=2800&pause=900&color=B6FF3B&center=true&vCenter=true&width=640&lines=Clean+10%2C000%2B+Gmail+emails+in+seconds;Bank+%26+payment+emails+stay+protected;No+installs.+No+servers.+Always+free." alt="Typing animation">
+</a>
+
+<br><br>
+
+<a href="https://YOURUSERNAME.github.io/"><img src="https://img.shields.io/badge/🚀_Open_OPR_X_Tools-b6ff3b?style=for-the-badge&labelColor=0a0a0a" alt="Open OPR X Tools"></a>
+&nbsp;
+<a href="https://YOURUSERNAME.github.io/tools/gmail-cleaner/"><img src="https://img.shields.io/badge/✉️_Gmail_Cleaner-22c55e?style=for-the-badge&labelColor=0a0a0a" alt="Open Gmail Cleaner"></a>
+
+<br>
+
+<img src="https://img.shields.io/badge/status-live-b6ff3b?style=flat-square&labelColor=0a0a0a" alt="Status: live">
+<img src="https://img.shields.io/badge/price-free-b6ff3b?style=flat-square&labelColor=0a0a0a" alt="Price: free">
+<img src="https://img.shields.io/badge/hosted_on-GitHub_Pages-22c55e?style=flat-square&labelColor=0a0a0a&logo=github" alt="Hosted on GitHub Pages">
+<img src="https://img.shields.io/badge/powered_by-Google_Apps_Script-facc15?style=flat-square&labelColor=0a0a0a&logo=google" alt="Powered by Google Apps Script">
+<img src="https://img.shields.io/badge/made_with-HTML_·_CSS_·_JS-f2f7ea?style=flat-square&labelColor=0a0a0a" alt="Made with HTML, CSS and JS">
+
+</div>
+
+---
+
+## ⚡ What is OPR X Tools?
+
+**OPR X Tools** is a growing collection of small, beautiful web tools that each do one job well — right in your browser.
+No sign-ups, no downloads, no ads. Open a link, click once, done.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🟢 Live now
+**✉️ Gmail Cleaner** — see every Gmail category, filter by sender or email type, and move thousands of emails to Trash with a live progress counter, while bank, payment and certificate emails stay protected.
+
+</td>
+<td width="50%" valign="top">
+
+### 🟡 Coming soon
+More tools are on the way. Each one gets its own folder in [`tools/`](tools/) and a card on the homepage.
+
+⭐ **Star this repo** to see new tools when they land.
+
+</td>
+</tr>
+</table>
+
+---
+
+## ✉️ Gmail Cleaner
+
+<div align="center">
+  <img src="assets/gmail-cleaner-demo.svg" alt="Gmail Cleaner animated preview" width="100%">
+</div>
+
+<!--
+  🎬 Want a real screen recording too?
+  1. Record the app with ScreenToGif (free: https://www.screentogif.com) — about 10–15 seconds.
+  2. Save it as assets/demo.gif and upload it to the assets folder.
+  3. Delete the arrows below so this line becomes active:
+  <p align="center"><img src="assets/demo.gif" alt="Gmail Cleaner demo" width="100%"></p>
+-->
+
+### ✨ Features
+
+| | Feature | What it does |
+|:-:|---|---|
+| 📊 | **Inbox overview** | Every category (Primary, Updates, Promotions, Social, Forums, Spam, Sent, Drafts, Starred, Trash) with totals, unread counts and an *Inbox health* score |
+| 🧹 | **One-click clean-up** | Move all of Spam, Promotions, Social or Updates to Trash — 500 emails per request, with a live ring, emails/sec and time left |
+| 🎯 | **Smart filters** | Pick any senders by name, and/or email types: 🔐 OTPs · 🏷️ Offers · 📦 Orders · 🏦 Bank · 📰 Newsletters · 💬 Social · 💼 Jobs · ✈️ Travel |
+| ⏳ | **Age & unread limits** | Only clean mail *older than 6 months / 1 year* or *only unread* |
+| 🛡️ | **Sensitive-email protection** | Auto-detects bank, payments, Credly & other certificates, government ID, insurance and security alerts — they are **never** trashed, even by filters |
+| ⚡ | **Instant filters** | The whole mailbox is scanned once on load (and cached for 12 hours), so filters open with no waiting |
+| 👀 | **Preview first** | See the latest 25 matching emails before anything moves |
+| ⭐ | **Safe by default** | Starred & Important emails are always kept, and everything goes to **Trash** — restorable for 30 days |
+| 🔁 | **Daily auto-clean** | Optional: clean Spam & Promotions automatically every day |
+| 👤 | **Accounts** | Switch Google accounts, rescan, or log out from the account menu |
+
+### 🔄 How it works
+
+```mermaid
+flowchart LR
+    A([🌐 OPR X Tools<br/>homepage]) --> B[✉️ Gmail Cleaner<br/>launch page]
+    B --> C{{🔐 Google sign-in}}
+    C --> D[📥 Scan mailbox<br/>senders · types · sensitive]
+    D --> E[🎯 Pick category<br/>or filters]
+    E --> F[👀 Preview]
+    F --> G[🗑️ Move to Trash<br/>live progress]
+    G --> H([✅ All clean<br/>restorable 30 days])
+
+    style A fill:#0a0a0a,stroke:#b6ff3b,color:#f2f7ea
+    style B fill:#0a0a0a,stroke:#b6ff3b,color:#f2f7ea
+    style C fill:#0a0a0a,stroke:#facc15,color:#f2f7ea
+    style D fill:#0a0a0a,stroke:#22c55e,color:#f2f7ea
+    style E fill:#0a0a0a,stroke:#22c55e,color:#f2f7ea
+    style F fill:#0a0a0a,stroke:#22c55e,color:#f2f7ea
+    style G fill:#0a0a0a,stroke:#b6ff3b,color:#f2f7ea
+    style H fill:#b6ff3b,stroke:#b6ff3b,color:#0a0a0a
+```
+
+### 🔒 Privacy & safety
+
+> [!IMPORTANT]
+> Gmail Cleaner runs on **Google Apps Script under your own Google account**. Your emails are read and moved by Google's own Gmail service — they are never sent to any other server, and nothing is stored outside your account.
+
+- 🗑️ **Nothing is permanently deleted** — emails go to Trash and can be restored for 30 days.
+- ⭐ **Starred and Important** emails are always skipped.
+- 🛡️ **Sensitive emails are protected** unless you turn protection off yourself.
+- 🚪 **Log out** any time from the account menu.
+
+> [!TIP]
+> Signed in to more than one Google account? Open the link in an **Incognito window** (`Ctrl` + `Shift` + `N`) and sign in with the account you want to clean.
+
+---
+
+## 🗂️ Project structure
+
+```text
+📦 repository
+ ┣ 📄 index.html                 ← OPR X Tools homepage (animated, lists every tool)
+ ┣ 📄 README.md                  ← you are here
+ ┣ 📂 assets
+ ┃ ┣ 🖼️ banner.svg               ← animated banner
+ ┃ ┗ 🖼️ gmail-cleaner-demo.svg   ← animated app preview
+ ┗ 📂 tools
+   ┗ 📂 gmail-cleaner
+     ┗ 📄 index.html             ← animated launch page → opens the app
+```
+
+<details>
+<summary><b>➕ How to add a new tool</b></summary>
+
+<br>
+
+1. Create a folder `tools/your-tool/` with an `index.html` inside.
+2. Open the homepage `index.html`, find `var TOOLS = [` and copy the Gmail Cleaner block:
+
+```js
+{
+  name: "Your Tool",
+  desc: "One sentence about what it does.",
+  href: "tools/your-tool/",
+  status: "live",            // or "soon"
+  tags: ["Productivity"],
+  colors: ["#b6ff3b", "#22c55e"],
+  icon: '<path d="M12 5v14M5 12h14"/>',
+  features: ["First feature", "Second feature"]
+},
+```
+
+3. Commit — the new card appears on the homepage within a minute.
+
+</details>
+
+<details>
+<summary><b>🛠️ Run your own copy</b></summary>
+
+<br>
+
+1. **Fork** this repository, then go to **Settings → Pages → Branch: `main` / root → Save**.
+2. Create a Google Apps Script project with the Gmail Cleaner `Code.gs` and `Index.html`, enable the **Gmail API** service, and deploy it as a **Web app** (*Execute as: User accessing the web app*, *Who has access: Anyone with a Google account*).
+3. Paste your `/exec` link into `APP_URL` in `tools/gmail-cleaner/index.html`.
+
+</details>
+
+<details>
+<summary><b>❓ FAQ</b></summary>
+
+<br>
+
+**Is it free?** Yes — completely free, no ads, no limits beyond Gmail's own.
+
+**Why does Google say "This app isn't verified"?** It's a personal Apps Script project. Click **Advanced → Go to Gmail Cleaner** to continue — the code runs in your own account.
+
+**Can I undo a clean-up?** Yes. Open Gmail → **Trash**, select the emails and click **Move to Inbox** within 30 days.
+
+**Why is the first scan slower?** It reads the sender and subject of every email once so filters can be instant afterwards. The result is saved for 12 hours.
+
+**The page says "Wrong place for this file".** The Apps Script version of the app was uploaded to GitHub by mistake. On GitHub, `tools/gmail-cleaner/index.html` must be the small launch page.
+
+</details>
+
+---
+
+## 🧭 Roadmap
+
+- [x] 🏠 Animated OPR X Tools homepage
+- [x] ✉️ Gmail Cleaner with filters, protection and live progress
+- [x] 🟢 Lime & black theme across every tool
+- [ ] 🧰 More tools — coming soon
+- [ ] 🌙 More themes
+
+## 🧱 Built with
+
+<p>
+<img src="https://img.shields.io/badge/HTML5-0a0a0a?style=for-the-badge&logo=html5&logoColor=b6ff3b" alt="HTML5">
+<img src="https://img.shields.io/badge/CSS3-0a0a0a?style=for-the-badge&logo=css3&logoColor=b6ff3b" alt="CSS3">
+<img src="https://img.shields.io/badge/JavaScript-0a0a0a?style=for-the-badge&logo=javascript&logoColor=b6ff3b" alt="JavaScript">
+<img src="https://img.shields.io/badge/Apps_Script-0a0a0a?style=for-the-badge&logo=google&logoColor=b6ff3b" alt="Google Apps Script">
+<img src="https://img.shields.io/badge/Gmail_API-0a0a0a?style=for-the-badge&logo=gmail&logoColor=b6ff3b" alt="Gmail API">
+<img src="https://img.shields.io/badge/GitHub_Pages-0a0a0a?style=for-the-badge&logo=github&logoColor=b6ff3b" alt="GitHub Pages">
+</p>
+
+---
+
+<div align="center">
+
+**If OPR X Tools saved you time, give it a ⭐ — it really helps!**
+
+<sub>Made with 💚 by <b>OPR X</b> · Hosted free on GitHub Pages</sub>
+
+</div>
