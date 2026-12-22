@@ -5,7 +5,7 @@
 <br>
 
 <a href="https://readme-typing-svg.demolab.com">
-  <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=700&size=24&duration=2800&pause=900&color=B6FF3B&center=true&vCenter=true&width=640&lines=Clean+10%2C000%2B+Gmail+emails+in+seconds;Bank+%26+payment+emails+stay+protected;No+installs.+No+servers.+Always+free." alt="Typing animation">
+  <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=700&size=24&duration=2800&pause=900&color=B6FF3B&center=true&vCenter=true&width=640&lines=Clean+10%2C000%2B+Gmail+emails+in+seconds;Build+an+ATS-friendly+CV+in+minutes;Bank+%26+payment+emails+stay+protected;No+installs.+No+servers.+Always+free." alt="Typing animation">
 </a>
 
 <br><br>
@@ -13,6 +13,8 @@
 <a href="https://optaxer.github.io/opr-x-tools/"><img src="https://img.shields.io/badge/🚀_Open_OPR_X_Tools-b6ff3b?style=for-the-badge&labelColor=0a0a0a" alt="Open OPR X Tools"></a>
 &nbsp;
 <a href="https://optaxer.github.io/opr-x-tools/tools/gmail-cleaner/"><img src="https://img.shields.io/badge/✉️_Gmail_Cleaner-22c55e?style=for-the-badge&labelColor=0a0a0a" alt="Open Gmail Cleaner"></a>
+&nbsp;
+<a href="https://optaxer.github.io/opr-x-tools/tools/cv-maker/"><img src="https://img.shields.io/badge/📄_ATS_CV_Maker-facc15?style=for-the-badge&labelColor=0a0a0a" alt="Open ATS CV Maker"></a>
 
 <br>
 
@@ -37,6 +39,8 @@ No sign-ups, no downloads, no ads. Open a link, click once, done.
 
 ### 🟢 Live now
 **✉️ Gmail Cleaner** — see every Gmail category, filter by sender or email type, and move thousands of emails to Trash with a live progress counter, while bank, payment and certificate emails stay protected.
+
+**📄 ATS CV Maker** — answer a short questionnaire, check your ATS score against a job post, and download a clean CV as **.pdf**, **.docx** or **.txt**.
 
 </td>
 <td width="50%" valign="top">
@@ -116,6 +120,45 @@ flowchart LR
 > [!TIP]
 > Signed in to more than one Google account? Open the link in an **Incognito window** (`Ctrl` + `Shift` + `N`) and sign in with the account you want to clean.
 
+## 📄 ATS CV Maker
+
+> Answer a friendly step-by-step questionnaire and get a clean, **ATS-friendly CV** — then choose your format: **.pdf**, **.docx** or **.txt**.
+
+<div align="center">
+<a href="https://optaxer.github.io/opr-x-tools/tools/cv-maker/"><img src="https://img.shields.io/badge/📄_Build_my_CV-facc15?style=for-the-badge&labelColor=0a0a0a" alt="Build my CV"></a>
+</div>
+
+### ✨ Features
+
+| | Feature | What it does |
+|:-:|---|---|
+| 🧭 | **Guided questionnaire** | 9 short steps: goal → contact → summary → experience → education → skills → extras → ATS check → download |
+| 👀 | **Live preview** | Watch your CV build itself on a real A4 page as you type |
+| 🎯 | **ATS score** | Checks contact details, summary length, action verbs, measurable results, skills and first-person words |
+| 🔑 | **Job-post keyword match** | Paste a job description to see matched and missing keywords — tap to add them to your skills |
+| ✨ | **Starter summary** | One click writes a professional summary from your answers |
+| 🎓 | **Fresher mode** | No experience yet? Education, projects and skills move to the top |
+| 📥 | **Pick your format** | **PDF** (real selectable text), **Word .docx** (editable) or **plain text** for online forms |
+| 🔒 | **100% private** | Everything runs in your browser — nothing is uploaded; answers are saved only on your device |
+
+### 🔄 How it works
+
+```mermaid
+flowchart LR
+    A([🎯 Target job]) --> B[👤 Contact] --> C[✍️ Summary] --> D[💼 Experience] --> E[🎓 Education]
+    E --> F[🛠️ Skills] --> G[🏆 Extras] --> H{{📊 ATS check}} --> I([📥 .pdf · .docx · .txt])
+
+    style A fill:#0a0a0a,stroke:#facc15,color:#f2f7ea
+    style B fill:#0a0a0a,stroke:#b6ff3b,color:#f2f7ea
+    style C fill:#0a0a0a,stroke:#b6ff3b,color:#f2f7ea
+    style D fill:#0a0a0a,stroke:#b6ff3b,color:#f2f7ea
+    style E fill:#0a0a0a,stroke:#b6ff3b,color:#f2f7ea
+    style F fill:#0a0a0a,stroke:#b6ff3b,color:#f2f7ea
+    style G fill:#0a0a0a,stroke:#b6ff3b,color:#f2f7ea
+    style H fill:#0a0a0a,stroke:#22c55e,color:#f2f7ea
+    style I fill:#b6ff3b,stroke:#b6ff3b,color:#0a0a0a
+```
+
 ---
 
 ## 🗂️ Project structure
@@ -128,8 +171,10 @@ flowchart LR
  ┃ ┣ 🖼️ banner.svg               ← animated banner
  ┃ ┗ 🖼️ gmail-cleaner-demo.svg   ← animated app preview
  ┗ 📂 tools
-   ┗ 📂 gmail-cleaner
-     ┗ 📄 index.html             ← animated launch page → opens the app
+   ┣ 📂 gmail-cleaner
+   ┃ ┗ 📄 index.html             ← animated launch page → opens the app
+   ┗ 📂 cv-maker
+     ┗ 📄 index.html             ← ATS CV Maker (runs fully in the browser)
 ```
 
 <details>
@@ -137,7 +182,11 @@ flowchart LR
 
 <br>
 
-**Is it free?** Yes — completely free, no ads, no limits beyond Gmail's own.
+**Is it free?** Yes — every tool is completely free, no ads.
+
+**Is my CV data uploaded anywhere?** No. The CV Maker builds your PDF, Word and text files inside your browser. Answers are saved only on your device — use **Start over** to clear them.
+
+**Will an ATS read my CV?** Yes — it uses a single column, standard headings, real text (no images or tables) and common fonts, which applicant tracking systems parse reliably.
 
 **Why does Google say "This app isn't verified"?** It's a personal Apps Script project. Click **Advanced → Go to Gmail Cleaner** to continue — the code runs in your own account.
 
@@ -155,6 +204,7 @@ flowchart LR
 
 - [x] 🏠 Animated OPR X Tools homepage
 - [x] ✉️ Gmail Cleaner with filters, protection and live progress
+- [x] 📄 ATS CV Maker with PDF, Word & text export
 - [x] 🟢 Lime & black theme across every tool
 - [ ] 🧰 More tools — coming soon
 - [ ] 🌙 More themes
