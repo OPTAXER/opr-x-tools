@@ -105,7 +105,7 @@ static class App {
     string profile = Path.Combine(dataDir, "window");
     foreach (var b in browsers) {
       if (!File.Exists(b)) continue;
-      Process.Start(new ProcessStartInfo(b, "--app=\"" + url + "\" --user-data-dir=\"" + profile + "\" --no-first-run --no-default-browser-check --disable-sync --window-size=1240,860") { UseShellExecute = false });
+      Process.Start(new ProcessStartInfo(b, "--app=\"" + url + "\" --user-data-dir=\"" + profile + "\" --no-first-run --no-default-browser-check --disable-sync --autoplay-policy=no-user-gesture-required --window-size=1240,860") { UseShellExecute = false });
       return;
     }
     Process.Start(url); // fallback: default browser
@@ -156,8 +156,8 @@ static class App {
       var html = Encoding.UTF8.GetString(Res("ui.html")).Replace("__TOKEN__", token).Replace("__VERSION__", Version);
       SendRaw(c, 200, Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8"); return;
     }
-    if (req.HttpMethod == "GET" && (path == "/tool.css" || path == "/sfx.js" || path == "/icon.png")) {
-      var b = Res(path.Substring(1)); var type = path.EndsWith(".css") ? "text/css" : path.EndsWith(".js") ? "text/javascript" : "image/png";
+    if (req.HttpMethod == "GET" && (path == "/tool.css" || path == "/sfx.js" || path == "/intro.js" || path == "/icon.png" || path == "/logo-512.webp")) {
+      var b = Res(path.Substring(1)); var type = path.EndsWith(".css") ? "text/css" : path.EndsWith(".js") ? "text/javascript" : path.EndsWith(".webp") ? "image/webp" : "image/png";
       SendRaw(c, b == null ? 404 : 200, b ?? new byte[0], type); return;
     }
     if (!path.StartsWith("/api/")) { SendRaw(c, 404, new byte[0], "text/plain"); return; }

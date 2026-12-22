@@ -12,6 +12,8 @@ $res = @(
   "/resource:$(Join-Path $here 'ui.html'),ui.html",
   "/resource:$(Join-Path $site 'tools\shared\tool.css'),tool.css",
   "/resource:$(Join-Path $site 'assets\sfx.js'),sfx.js",
+  "/resource:$(Join-Path $site 'assets\intro.js'),intro.js",
+  "/resource:$(Join-Path $site 'assets\logo-512.webp'),logo-512.webp",
   "/resource:$(Join-Path $here 'icon.png'),icon.png"
 )
 & $csc /nologo /target:winexe /optimize+ /platform:anycpu "/out:$out" "/win32icon:$(Join-Path $here 'icon.ico')" "/win32manifest:$(Join-Path $here 'app.manifest')" `
