@@ -153,3 +153,9 @@ input[type=range]::-moz-range-thumb { width:14px; height:14px; border-radius:50%
 .foot a { color:var(--muted); text-decoration:none; } .foot a:hover { color:var(--ink); }
 @media (max-width:560px) { .wrap { padding:0 14px 40px; } .card { padding:18px; } .row3 { grid-template-columns:1fr 1fr; } .stats { grid-template-columns:1fr 1fr; } .privacy { display:none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+
+/* perf: soft background glows drawn with gradients instead of a costly 100px blur filter (same look, much less GPU work) */
+.bg i, .bg .blob { filter:none !important; box-sizing:content-box; padding:200px; margin:-200px; will-change:transform;
+  background:radial-gradient(closest-side, rgb(var(--c)) 30%, rgb(var(--c) / .55) 55%, rgb(var(--c) / .16) 78%, rgb(var(--c) / 0) 100%) !important; }
+.bg .b1 { --c:182 255 59; } .bg .b2 { --c:34 197 94; } .bg .b3 { --c:250 204 21; }
+@media (prefers-reduced-motion: reduce) { .bg i, .bg .blob { animation:none !important; } }

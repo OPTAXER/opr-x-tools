@@ -4,13 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OPR X Tools — handy tools that save you time</title>
+<link rel="canonical" href="https://optaxer.github.io/opr-x-tools/">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OPR X Tools">
+<meta property="og:title" content="OPR X Tools — handy tools that save you time">
+<meta property="og:description" content="A growing collection of simple, free tools. Start with Gmail Cleaner.">
+<meta property="og:url" content="https://optaxer.github.io/opr-x-tools/">
+<meta name="twitter:card" content="summary">
 <meta name="description" content="A growing collection of simple, free tools. Start with Gmail Cleaner.">
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/favicon-192.png">
 <meta property="og:image" content="https://optaxer.github.io/opr-x-tools/assets/logo-tile-512.png">
 <meta name="theme-color" content="#030303">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..900&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg:#030303; --ink:#f2f7ea; --muted:#9aa58c; --dim:#5f6857;
@@ -141,7 +150,12 @@
     *, *::before, *::after { animation:none !important; transition:none !important; }
     .card, .reveal { opacity:1; transform:none; }
   }
-</style>
+
+/* perf: soft background glows drawn with gradients instead of a costly 100px blur filter (same look, much less GPU work) */
+.bg i, .bg .blob { filter:none !important; box-sizing:content-box; padding:200px; margin:-200px; will-change:transform;
+  background:radial-gradient(closest-side, rgb(var(--c)) 30%, rgb(var(--c) / .55) 55%, rgb(var(--c) / .16) 78%, rgb(var(--c) / 0) 100%) !important; }
+.bg .b1 { --c:182 255 59; } .bg .b2 { --c:34 197 94; } .bg .b3 { --c:250 204 21; }
+@media (prefers-reduced-motion: reduce) { .bg i, .bg .blob { animation:none !important; } }</style>
 <script src="assets/intro.js"></script>
 </head>
 <body>
@@ -152,7 +166,7 @@
 <div class="wrap">
   <nav>
     <a class="brand" href="./">
-      <img class="mark" src="assets/logo-256.png" alt="OPR X Tools logo">
+      <img class="mark" src="assets/logo-96.webp" alt="OPR X Tools logo">
       <span>OPR <span class="x">X</span> Tools</span>
     </a>
     <div class="navlinks"><a class="hm" href="./"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a><a href="#tools">Tools</a><a href="#why">Why</a></div>
@@ -192,7 +206,7 @@
     <div class="reveal"><i>🧩</i><b>Growing</b><span>New tools are added over time — check back soon.</span></div>
   </section>
 
-  <footer><span><img class="flogo" src="assets/logo-256.png" alt="">© <span id="yr"></span> OPR X Tools</span><span>Made with care · Hosted on GitHub Pages</span></footer>
+  <footer><span><img class="flogo" src="assets/logo-96.webp" alt="">© <span id="yr"></span> OPR X Tools</span><span>Made with care · Hosted on GitHub Pages</span></footer>
 </div>
 
 <script>

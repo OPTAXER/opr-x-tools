@@ -8,6 +8,7 @@
   var d = document, html = d.documentElement;
   var me = d.currentScript, base = me && me.src ? me.src.replace(/[^\/]*$/, '') : 'assets/';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LOGO = base + 'logo-512.webp', pre = new Image(); pre.crossOrigin = 'anonymous'; pre.decoding = 'async'; pre.src = LOGO; // start downloading right away; CORS mode so the <img> and the CSS mask (shine) reuse this one download
   var muted = false; try { muted = localStorage.getItem('oprx:sfx') === 'off'; } catch (e) {}
 
   /* ---------- styles ---------- */
@@ -51,7 +52,7 @@
     '@keyframes oxiRing{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(3.4)}}',
     '#oxi .oxi-word{display:flex;font-weight:900;font-size:clamp(26px,4.4vw,40px);letter-spacing:-.03em;color:#f2f7ea;white-space:pre}',
     '#oxi .oxi-word span{display:inline-block;opacity:0;transform:translateY(16px);filter:blur(8px)}',
-    '#oxi .oxi-word .x{color:#b6ff3b;text-shadow:0 0 18px rgba(182,255,59,.8)}',
+    '#oxi .oxi-word .oxi-x{color:#b6ff3b;text-shadow:0 0 18px rgba(182,255,59,.8)}',
     '#oxi.go .oxi-word span{animation:oxiLetter .6s cubic-bezier(.2,.8,.2,1) forwards}',
     '@keyframes oxiLetter{to{opacity:1;transform:none;filter:blur(0)}}',
     '#oxi .oxi-tag{font-size:12px;font-weight:600;letter-spacing:.38em;text-transform:uppercase;color:#9aa58c;opacity:0;margin-top:-8px}',
@@ -146,17 +147,17 @@
     if (root) return;
     root = d.createElement('div'); root.id = 'oxi'; root.setAttribute('aria-hidden', 'true'); if (reduce) root.className = 'rm';
     var word = 'OPR X Tools'.split('').map(function (ch, i) {
-      return '<span' + (ch === 'X' ? ' class="x"' : '') + ' style="animation-delay:' + (1.4 + i * 0.045).toFixed(3) + 's">' + (ch === ' ' ? '&nbsp;' : ch) + '</span>';
+      return '<span' + (ch === 'X' ? ' class="oxi-x"' : '') + ' style="animation-delay:' + (1.4 + i * 0.045).toFixed(3) + 's">' + (ch === ' ' ? '&nbsp;' : ch) + '</span>';
     }).join('');
     root.innerHTML = '<div class="oxi-bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div><div class="oxi-grid"></div><div class="oxi-line"></div>' +
-      '<div class="oxi-stage"><div class="oxi-logo"><i class="oxi-ring"></i><i class="oxi-ring r2"></i><img alt="" src="' + base + 'logo-512.png"><i class="oxi-shine"></i><i class="oxi-laser"></i></div>' +
+      '<div class="oxi-stage"><div class="oxi-logo"><i class="oxi-ring"></i><i class="oxi-ring r2"></i><img alt="" crossorigin="anonymous" src="' + LOGO + '"><i class="oxi-shine"></i><i class="oxi-laser"></i></div>' +
       '<div class="oxi-word">' + word + '</div><div class="oxi-tag">Simple tools · zero clutter</div></div><div class="oxi-skip">Click to skip</div>';
-    var sh = root.querySelector('.oxi-shine'), url = 'url("' + base + 'logo-512.png")'; sh.style.webkitMaskImage = url; sh.style.maskImage = url;
+    var sh = root.querySelector('.oxi-shine'), url = 'url("' + LOGO + '")'; sh.style.webkitMaskImage = url; sh.style.maskImage = url;
     d.body.appendChild(root); html.classList.remove('oxi-hide');
     root.addEventListener('pointerdown', exit); d.addEventListener('keydown', function k() { d.removeEventListener('keydown', k); if (!done) exit(); });
     var img = root.querySelector('img');
     function start() {
-      if (started) return; started = true; window.__oxiStart = performance.now(); window.__oxiAudio = ctx ? ctx.state : (muted ? 'muted' : 'none');
+      if (started) return; started = true;
       root.classList.add('go');
       if (audioReady()) { try { soundIntro(ctx.currentTime + 0.03); } catch (e) {} }
       later(exit, reduce ? 1100 : 2700);
