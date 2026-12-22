@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gmail Cleaner · OPR X Tools</title>
+<meta name="description" content="Clean Spam, Promotions and more from your Gmail — safely, with sensitive emails protected.">
+<script>
+  // ▼▼▼ Paste your Apps Script web app link (ends in /exec) between the quotes ▼▼▼
+  var APP_URL = "PASTE_YOUR_APP_LINK_HERE";
+  // ▲▲▲ That's the only line you need to change ▲▲▲
+
+  if (APP_URL.indexOf("https://script.google.com/") === 0) {
+    window.location.replace(APP_URL);
+  }
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23b6ff3b'/%3E%3Cpath d='M5 8l7 5 7-5' stroke='black' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
+    font:15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#f2f7ea;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(182,255,59,.14), transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, rgba(34,197,94,.10), transparent 60%),
+      #030303; }
+  .card { width:100%; max-width:440px; text-align:center; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1);
+    border-radius:24px; padding:36px 30px; }
+  .logo { width:72px; height:72px; margin:0 auto 18px; border-radius:20px; display:grid; place-items:center;
+    background:linear-gradient(135deg,#d4ff3b,#22c55e); box-shadow:0 12px 40px rgba(182,255,59,.35); animation:pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform:scale(1.06); } }
+  h1 { margin:0 0 6px; font-size:22px; }
+  p { margin:0; color:#9aa58c; }
+  .btn { display:inline-flex; align-items:center; gap:8px; margin-top:22px; padding:12px 20px; border-radius:12px; color:#0a0a0a; font-weight:700;
+    text-decoration:none; background:linear-gradient(135deg,#d4ff3b,#84cc16); box-shadow:0 6px 18px rgba(182,255,59,.3); }
+  .tip { margin-top:20px; font-size:13px; color:#5f6857; }
+  .by { margin-top:18px; font-size:12px; color:#5f6857; } .by b { color:#b6ff3b; } .by a { text-decoration:none; color:#9aa58c; } .by a:hover { color:#f2f7ea; }
+  kbd { font:600 12px system-ui, sans-serif; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); border-radius:6px; padding:1px 6px; color:#f2f7ea; }
+  .err { color:#ff8a94; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="3"/></svg></div>
+    <h1>Gmail Cleaner</h1>
+    <p id="msg">Opening the app…</p>
+    <a class="btn" id="go" href="#">Open Gmail Cleaner →</a>
+    <div class="tip">Using more than one Google account? Copy this page’s link, press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>N</kbd> and open it in Incognito.</div>
+    <div class="by"><a href="../../">← OPR <b>X</b> Tools</a></div>
+  </div>
+<script>
+  var ok = APP_URL.indexOf("https://script.google.com/") === 0;
+  document.getElementById("go").href = ok ? APP_URL : "#";
+  if (!ok) {
+    var m = document.getElementById("msg");
+    m.className = "err";
+    m.textContent = "The app link hasn't been added yet. Edit index.html and paste your /exec link into APP_URL.";
+  } else {
+    document.getElementById("msg").textContent = "Taking you to the app… If nothing happens, click the button.";
+  }
+</script>
+</body>
+</html>
