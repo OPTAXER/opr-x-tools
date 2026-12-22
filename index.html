@@ -258,6 +258,16 @@ var TOOLS = [
     features: ["Auto check digits & validation", "Batch sequences + ZIP", "Print label sheets"]
   },
   {
+    name: "PC Cleaner for Windows",
+    desc: "Free up space: temp files, Windows Update leftovers, caches, crash dumps, big files and duplicates — you tick what goes.",
+    href: "tools/pc-cleaner/",
+    status: "live",
+    tags: ["Windows", "Download"],
+    colors: ["#b6ff3b", "#22c55e"],
+    icon: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+    features: ["Review every file before deleting", "Large files & duplicate finder", "Flush DNS · in-app updates"]
+  },
+  {
     name: "More tools",
     desc: "Something new is on the way. This space is saved for the next tool.",
     href: "",
@@ -359,5 +369,6 @@ document.getElementById("liveCount").textContent = liveN + (liveN === 1 ? " tool
 document.getElementById("yr").textContent = new Date().getFullYear();
 renderChips(); renderCards();
 </script>
+<script src="assets/sfx.js"></script>
 </body>
 </html>

@@ -23,6 +23,8 @@
 <a href="https://optaxer.github.io/opr-x-tools/tools/qr-generator/"><img src="https://img.shields.io/badge/🔳_QR_Code_Generator-facc15?style=for-the-badge&labelColor=0a0a0a" alt="Open QR Code Generator"></a>
 &nbsp;
 <a href="https://optaxer.github.io/opr-x-tools/tools/barcode-generator/"><img src="https://img.shields.io/badge/▥_Barcode_Generator-22c55e?style=for-the-badge&labelColor=0a0a0a" alt="Open Barcode Generator"></a>
+&nbsp;
+<a href="https://optaxer.github.io/opr-x-tools/tools/pc-cleaner/"><img src="https://img.shields.io/badge/✨_PC_Cleaner_for_Windows-b6ff3b?style=for-the-badge&labelColor=0a0a0a" alt="Download PC Cleaner"></a>
 
 <br>
 
@@ -39,7 +41,7 @@
 ## ⚡ What is OPR X Tools?
 
 **OPR X Tools** is a growing collection of small, beautiful web tools that each do one job well — right in your browser.
-No sign-ups, no downloads, no ads. Open a link, click once, done.
+No sign-ups, no ads. Open a link, click once, done (plus one tiny optional Windows app).
 
 <table>
 <tr>
@@ -57,6 +59,8 @@ No sign-ups, no downloads, no ads. Open a link, click once, done.
 **🔳 QR Code Generator** — links, Wi-Fi, UPI, contacts, WhatsApp… with custom dots, corners, gradients, logo and frames.
 
 **▥ Barcode Generator** — Code 128, EAN-13, UPC-A, EAN-8, Code 39, ITF-14 — single, batch or printable label sheets.
+
+**✨ PC Cleaner for Windows** — a tiny downloadable app: temp files, Windows Update leftovers, caches, big files and duplicates, with a checkbox on every file.
 
 </td>
 <td width="50%" valign="top">
@@ -217,6 +221,46 @@ flowchart LR
 
 ---
 
+## ✨ PC Cleaner for Windows
+
+<div align="center">
+<a href="https://optaxer.github.io/opr-x-tools/tools/pc-cleaner/"><img src="https://img.shields.io/badge/⬇️_Download_PC_Cleaner-b6ff3b?style=for-the-badge&labelColor=0a0a0a" alt="Download PC Cleaner"></a>
+<br>
+<img src="https://img.shields.io/badge/Windows-10_·_11-22c55e?style=flat-square&labelColor=0a0a0a" alt="Windows 10 and 11">
+<img src="https://img.shields.io/badge/size-~130_KB-facc15?style=flat-square&labelColor=0a0a0a" alt="About 130 KB">
+<img src="https://img.shields.io/badge/no_installer-no_ads-f2f7ea?style=flat-square&labelColor=0a0a0a" alt="No installer, no ads">
+</div>
+
+| 🧹 Junk scan | 🔎 Finders & tools |
+|---|---|
+| **Temporary files**: yours and Windows' (only files older than 24 h) | **📦 Extra-large files**: 100 MB to 4 GB+, in your folders, the whole PC or a folder you pick |
+| **Windows Update downloads** & Delivery Optimization cache | **👯 Duplicates**: byte-for-byte identical (SHA-256), auto-keeps the oldest, newest or shortest-path copy |
+| **Prefetch** (unticked by default), crash dumps, error reports | **🌍 Flush DNS**: same as `ipconfig /flushdns`, no admin needed |
+| **Browser caches** (Chrome, Edge, Brave, Firefox): never passwords or history | **🪟 Windows.old** via Disk Cleanup, **Storage Sense** shortcut |
+| Thumbnail cache, old Windows logs, **Recycle Bin** | **🔄 In-app update alerts** + one-click link to this website |
+
+> [!IMPORTANT]
+> **You stay in control:** every file is listed with a checkbox, and a summary appears before anything is removed. Large files and duplicates go to the **Recycle Bin**. Windows shows *“Windows protected your PC”* for new unsigned apps: click **More info → Run anyway**.
+
+<details>
+<summary><b>🔧 How it's built / build it yourself</b></summary>
+
+<br>
+
+A single C# file (`tools/pc-cleaner/source/Program.cs`) compiled with the C# compiler that already ships with Windows (.NET Framework 4.8), so no SDK is needed:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\pc-cleaner\source\build.ps1
+```
+
+The app runs a private server on `127.0.0.1` protected by a random secret key and shows its interface (`ui.html`, plus the site's own theme and sounds) in a Microsoft Edge app window. It closes itself when the window closes. The build also updates `version.json`, which the app checks for updates.
+
+**Releasing an update:** raise `Version` in `Program.cs`, add notes and a date to `version.json`, run the build, then push the new `.exe` and `version.json`.
+
+</details>
+
+---
+
 ## 🗂️ Project structure
 
 ```text
@@ -225,6 +269,7 @@ flowchart LR
  ┣ 📄 README.md                  ← you are here
  ┣ 📂 assets
  ┃ ┣ 🖼️ banner.svg               ← animated banner
+ ┃ ┣ 🔊 sfx.js                   ← click & result sounds (mute button bottom-left)
  ┃ ┗ 🖼️ gmail-cleaner-demo.svg   ← animated app preview
  ┗ 📂 tools
    ┣ 📂 gmail-cleaner
@@ -235,6 +280,8 @@ flowchart LR
    ┣ 📂 image-resizer            ← pixels · percent · cm/inch · presets
    ┣ 📂 qr-generator             ← custom QR codes
    ┣ 📂 barcode-generator        ← 1D barcodes, batch & print
+   ┣ 📂 pc-cleaner               ← download page, OPRX-PC-Cleaner.exe, version.json
+   ┃ ┗ 📂 source                 ← C# app, UI, icon & build script
    ┗ 📂 shared                   ← shared theme (tool.css), helpers (tool.js), QR encoder (qr.js)
 ```
 
@@ -248,6 +295,10 @@ flowchart LR
 **Is my CV data uploaded anywhere?** No. The CV Maker builds your PDF, Word and text files inside your browser. Answers are saved only on your device — use **Start over** to clear them.
 
 **Are my photos uploaded?** No. The image tools compress and resize inside your browser — nothing is sent anywhere.
+
+**Is the PC Cleaner safe?** It only lists known junk locations, shows every file before deleting, sends big files and duplicates to the Recycle Bin, and works fully offline. The only network request is the update check.
+
+**Can I turn the sounds off?** Yes. Click the 🔊 button in the bottom-left corner of any page. The choice is remembered.
 
 **Do the QR codes expire?** Never. They are static: the link or text is stored inside the code itself, with no redirect or tracking.
 
@@ -274,6 +325,8 @@ flowchart LR
 - [x] 📄 ATS CV Maker with PDF, Word & text export
 - [x] 🗜️ Image Compressor & 📐 Image Resizer
 - [x] 🔳 QR Code Generator & ▥ Barcode Generator
+- [x] ✨ PC Cleaner for Windows (downloadable app with in-app updates)
+- [x] 🔊 Sound effects across the site (with mute)
 - [x] 🟢 Lime & black theme across every tool
 - [ ] 🧰 More tools — coming soon
 - [ ] 🌙 More themes

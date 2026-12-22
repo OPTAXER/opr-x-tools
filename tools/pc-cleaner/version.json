@@ -1,0 +1,13 @@
+{
+    "date":  "2026-12-22",
+    "notes":  [
+                  "First release 🎉",
+                  "Junk scan: temp files, Windows Update downloads, prefetch, crash dumps, caches, logs, Recycle Bin",
+                  "Large file finder and duplicate finder (SHA-256) with Recycle Bin safety",
+                  "Flush DNS, Disk Cleanup and Storage Sense shortcuts"
+              ],
+    "version":  "1.0.0",
+    "file":  "OPRX-PC-Cleaner.exe",
+    "size":  132096,
+    "sha256":  "92B44CDBA84AB5130F63B6034CADD9D25F38F3698B49B88959700A1B0A909CC3"
+}

@@ -1,0 +1,474 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPR X PC Cleaner</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/tool.css">
+<style>
+  body { overflow-x:hidden; }
+  .wrap { max-width:1180px; padding-bottom:110px; }
+  .top { padding:16px 0 14px; }
+  .logo { background:none; box-shadow:none; overflow:hidden; } .logo img { width:40px; height:40px; display:block; }
+  .pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:6px 12px; border-radius:999px; border:1px solid var(--line2); background:var(--card); color:var(--muted); }
+  .pill.adm { color:#d9f99d; border-color:rgba(182,255,59,.35); }
+  .upd { display:none; align-items:center; gap:14px; padding:14px 18px; border-radius:16px; margin-bottom:16px; background:linear-gradient(100deg,rgba(182,255,59,.14),rgba(34,197,94,.08)); border:1px solid rgba(182,255,59,.4); animation:rise .5s both; }
+  .upd.show { display:flex; } .upd b { color:var(--a1); } .upd .grow { flex:1; } .upd ul { margin:4px 0 0; padding-left:18px; color:var(--muted); font-size:12.5px; }
+  /* hero */
+  .hero { display:grid; grid-template-columns:220px 1fr; gap:26px; align-items:center; }
+  @media (max-width:760px) { .hero { grid-template-columns:1fr; justify-items:center; text-align:center; } }
+  .radar { width:200px; height:200px; border-radius:50%; position:relative; display:grid; place-items:center;
+    background:radial-gradient(circle, rgba(182,255,59,.10) 0 40%, transparent 41%), repeating-radial-gradient(circle, transparent 0 24px, rgba(182,255,59,.12) 25px 26px); border:1px solid rgba(182,255,59,.25); }
+  .radar::before { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 0deg, rgba(182,255,59,.55), transparent 25%); opacity:0; }
+  .radar.on::before { opacity:1; animation:spin 1.4s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .radar .mid { position:relative; text-align:center; } .radar .mid b { display:block; font-size:30px; font-weight:900; letter-spacing:-.03em; } .radar .mid span { font-size:12px; color:var(--muted); }
+  .drives { display:grid; gap:10px; margin:14px 0 18px; }
+  .drv .lbl { margin-bottom:4px; } .bar { height:8px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#b6ff3b,#22c55e); transition:width 1s cubic-bezier(.2,.8,.2,1); }
+  .bar i.hot { background:linear-gradient(90deg,#facc15,#ff6b78); }
+  .big { font-size:16px; padding:14px 26px; border-radius:14px; }
+  /* tabs */
+  .tabs { display:flex; gap:6px; margin:20px 0 14px; flex-wrap:wrap; }
+  .tabs button { border:1px solid var(--line2); background:var(--card); color:var(--muted); border-radius:999px; padding:9px 16px; cursor:pointer; font-weight:700; font-size:13.5px; transition:.2s; }
+  .tabs button:hover { color:var(--ink); } .tabs button.on { color:#0a0a0a; background:linear-gradient(135deg,#d4ff3b,#84cc16); border-color:transparent; }
+  .tabs .n { font-size:11px; opacity:.75; margin-left:4px; }
+  .view { animation:rise .35s both; }
+  /* category cards */
+  .cat { border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.02); margin-bottom:10px; overflow:hidden; transition:border-color .2s; animation:rise .4s both; }
+  .cat:hover { border-color:var(--line2); }
+  .ch { display:grid; grid-template-columns:auto 34px minmax(0,1fr) auto auto; gap:12px; align-items:center; padding:14px 16px; cursor:pointer; }
+  .ch .ic { font-size:22px; text-align:center; }
+  .ch .nm { font-weight:700; } .ch .ds { font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .ch .sz { text-align:right; font-weight:800; font-size:15px; white-space:nowrap; } .ch .sz small { display:block; font-weight:500; font-size:11.5px; color:var(--muted); }
+  .caret { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; border:1px solid var(--line2); transition:transform .25s; color:var(--muted); }
+  .cat.open .caret { transform:rotate(180deg); color:var(--a1); }
+  .badges { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .bd { font-size:11px; font-weight:700; padding:3px 8px; border-radius:99px; background:rgba(255,255,255,.05); color:var(--muted); }
+  .bd.warn { background:rgba(250,204,21,.12); color:#fde68a; } .bd.ok { background:rgba(182,255,59,.12); color:var(--a1); }
+  input[type=checkbox].ck { width:18px; height:18px; accent-color:#b6ff3b; cursor:pointer; }
+  .files { border-top:1px solid var(--line); padding:10px 16px 14px; }
+  .ftools { display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap; } .ftools .in { flex:1; min-width:160px; padding:8px 12px; }
+  .rows { max-height:420px; overflow:auto; border-radius:10px; }
+  .fr { display:grid; grid-template-columns:22px minmax(0,1fr) 90px 120px 30px; gap:10px; align-items:center; padding:6px 8px; border-radius:8px; font-size:13px; }
+  .fr:hover { background:rgba(255,255,255,.04); } .fr.off { opacity:.45; }
+  .fr .fn { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .fr .fn small { color:var(--dim); margin-left:6px; }
+  .fr .s { text-align:right; font-variant-numeric:tabular-nums; } .fr .d { color:var(--dim); font-size:12px; }
+  .rv { width:26px; height:26px; border-radius:7px; border:1px solid transparent; background:none; cursor:pointer; color:var(--muted); display:grid; place-items:center; }
+  .rv:hover { border-color:var(--line2); color:var(--a1); }
+  .more { margin-top:8px; }
+  @media (max-width:760px) { .fr { grid-template-columns:22px minmax(0,1fr) 80px 30px; } .fr .d { display:none; } .ch { grid-template-columns:auto 28px minmax(0,1fr) auto; } .ch .caret { display:none; } }
+  /* large/dupes */
+  .ctl { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px; }
+  .ctl > div { min-width:200px; }
+  .sbar { height:4px; border-radius:99px; background:rgba(255,255,255,.06); margin-top:4px; overflow:hidden; } .sbar i { display:block; height:100%; background:linear-gradient(90deg,#facc15,#b6ff3b); }
+  .grp { border:1px solid var(--line); border-radius:14px; padding:8px 10px; margin-bottom:10px; background:rgba(255,255,255,.02); animation:rise .35s both; }
+  .grp .gh { display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); padding:4px 8px 6px; } .grp .gh b { color:var(--ink); }
+  .keep { font-size:10.5px; font-weight:800; color:var(--a1); background:rgba(182,255,59,.12); padding:2px 7px; border-radius:99px; margin-left:6px; }
+  .allwarn { color:#ffb3ba; font-weight:700; }
+  .empty { text-align:center; color:var(--dim); padding:40px 10px; }
+  .empty b { display:block; font-size:34px; margin-bottom:6px; }
+  /* bottom action bar */
+  .act { position:fixed; left:50%; bottom:18px; transform:translateX(-50%) translateY(140%); z-index:40; display:flex; gap:16px; align-items:center;
+    padding:12px 14px 12px 22px; border-radius:18px; background:rgba(12,14,10,.92); border:1px solid rgba(182,255,59,.35); backdrop-filter:blur(16px); box-shadow:0 20px 50px -20px #000; transition:transform .35s cubic-bezier(.2,.9,.3,1.2); width:min(760px, calc(100% - 100px)); }
+  .act.show { transform:translateX(-50%) translateY(0); }
+  .act .t { flex:1; } .act .t b { font-size:18px; } .act .t span { display:block; font-size:12px; color:var(--muted); }
+  /* tools */
+  .tgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+  .tcard { border:1px solid var(--line); border-radius:16px; padding:18px; background:rgba(255,255,255,.02); display:flex; flex-direction:column; gap:10px; animation:rise .4s both; }
+  .tcard .ti { font-size:26px; } .tcard b { font-size:15px; } .tcard p { margin:0; color:var(--muted); font-size:13px; flex:1; }
+  pre.out { margin:0; padding:10px 12px; border-radius:10px; background:#060806; border:1px solid var(--line); font-size:12px; white-space:pre-wrap; color:#d9f99d; max-height:140px; overflow:auto; }
+  /* modals */
+  .modal { max-width:620px; }
+  .sumrow { display:flex; justify-content:space-between; padding:9px 4px; border-bottom:1px solid var(--line); font-size:13.5px; } .sumrow span { color:var(--muted); }
+  .ring { width:170px; height:170px; margin:10px auto 16px; position:relative; }
+  .ring svg { width:100%; height:100%; transform:rotate(-90deg); } .ring circle { fill:none; stroke-width:10; }
+  .ring .bgc { stroke:rgba(255,255,255,.08); } .ring .fg { stroke:url(#rg); stroke-linecap:round; transition:stroke-dashoffset .3s; }
+  .ring .lab { position:absolute; inset:0; display:grid; place-items:center; text-align:center; } .ring .lab b { font-size:28px; font-weight:900; display:block; } .ring .lab span { font-size:12px; color:var(--muted); }
+  .done-ic { width:84px; height:84px; margin:6px auto 12px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(135deg,#d4ff3b,#22c55e); box-shadow:0 0 0 10px rgba(182,255,59,.12); animation:pop .5s cubic-bezier(.2,.9,.3,1.4); }
+  .center { text-align:center; } .muted { color:var(--muted); }
+  .errs { max-height:160px; overflow:auto; font-size:12px; color:var(--muted); text-align:left; margin-top:10px; }
+  .foot2 { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; color:var(--dim); font-size:12px; margin-top:24px; }
+  .foot2 a { color:var(--muted); cursor:pointer; text-decoration:none; } .foot2 a:hover { color:var(--a1); }
+</style>
+</head>
+<body>
+<div class="bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="gridbg"></div>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="logo"><img src="/icon.png" alt=""></div>
+      <div><span class="grad">PC</span> Cleaner<small>by OPR X Tools · v<span id="ver">__VERSION__</span></small></div>
+    </div>
+    <div class="topr">
+      <span class="pill" id="admPill">Standard mode</span>
+      <button class="btn sm" id="adminBtn" hidden>🛡️ Restart as administrator</button>
+      <button class="btn sm" id="siteBtn">🌐 OPR X Tools</button>
+    </div>
+  </div>
+
+  <div class="upd" id="upd">
+    <span style="font-size:26px">🎉</span>
+    <div class="grow"><div><b>Update available — v<span id="updV"></span></b> <span class="muted" id="updD"></span></div><ul id="updN"></ul></div>
+    <button class="btn main sm" id="updGo">Get the update</button>
+    <button class="btn sm" id="updX">Later</button>
+  </div>
+
+  <div class="card">
+    <div class="hero">
+      <div class="radar" id="radar"><div class="mid"><b id="heroNum">—</b><span id="heroLbl">ready to scan</span></div></div>
+      <div>
+        <h1 class="title" id="heroTitle">Give your PC <span class="grad">room to breathe</span></h1>
+        <p class="sub" id="heroSub" style="margin-bottom:6px">Finds temporary files, old Windows Update downloads, crash dumps, caches, big files and duplicates. You review everything before anything is removed.</p>
+        <div class="drives" id="drives"></div>
+        <div class="btns" style="max-width:520px">
+          <button class="btn main big" id="scanBtn" data-sfx="scan">🔍 Scan my PC</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="junk" class="on">🧹 Junk files <span class="n" id="nJunk"></span></button>
+    <button data-t="large">📦 Large files <span class="n" id="nLarge"></span></button>
+    <button data-t="dupes">👯 Duplicates <span class="n" id="nDupes"></span></button>
+    <button data-t="tools">🛠️ Tools</button>
+  </div>
+
+  <div class="view" data-v="junk"><div id="junkList"><div class="card empty"><b>🧹</b>Press <b style="display:inline;font-size:inherit;color:var(--a1)">Scan my PC</b> to find junk files.</div></div></div>
+
+  <div class="view card" data-v="large" hidden>
+    <div class="ctl">
+      <div><div class="lbl">Where to look</div><div class="seg" id="lgWhere"><button data-v="mine" class="on">My folders</button><button data-v="all">Whole PC</button><button data-v="pick">Choose folder…</button></div></div>
+      <div><div class="lbl">Bigger than</div><div class="chips" id="lgMin"><button class="chip" data-v="100">100 MB</button><button class="chip" data-v="250">250 MB</button><button class="chip on" data-v="500">500 MB</button><button class="chip" data-v="1024">1 GB</button><button class="chip" data-v="4096">4 GB</button></div></div>
+      <label class="chk"><input type="checkbox" id="lgApp"> Include AppData</label>
+      <button class="btn main" id="lgScan" data-sfx="scan">Find large files</button>
+    </div>
+    <div class="hint" id="lgWhereTxt"></div>
+    <div id="lgOut" style="margin-top:12px"><div class="empty"><b>📦</b>Big videos, ISOs, old backups and installers hide in Downloads. Find them here — nothing is selected until you tick it.</div></div>
+  </div>
+
+  <div class="view card" data-v="dupes" hidden>
+    <div class="ctl">
+      <div><div class="lbl">Where to look</div><div class="seg" id="dpWhere"><button data-v="mine" class="on">My folders</button><button data-v="pick">Choose folder…</button></div></div>
+      <div><div class="lbl">Ignore files smaller than</div><div class="chips" id="dpMin"><button class="chip" data-v="10">10 KB</button><button class="chip on" data-v="100">100 KB</button><button class="chip" data-v="1024">1 MB</button><button class="chip" data-v="10240">10 MB</button></div></div>
+      <div><div class="lbl">Auto-select</div><select class="in" id="dpKeep"><option value="oldest">Keep the oldest copy</option><option value="newest">Keep the newest copy</option><option value="short">Keep the shortest path</option></select></div>
+      <button class="btn main" id="dpScan" data-sfx="scan">Find duplicates</button>
+    </div>
+    <div class="hint" id="dpWhereTxt"></div>
+    <div id="dpOut" style="margin-top:12px"><div class="empty"><b>👯</b>Finds files that are byte-for-byte identical (checked with SHA-256), even if they have different names.</div></div>
+  </div>
+
+  <div class="view" data-v="tools" hidden>
+    <div class="tgrid">
+      <div class="tcard"><div class="ti">🌐</div><b>Flush DNS cache</b><p>Runs <code>ipconfig /flushdns</code>. Fixes “site can’t be reached” after a website moves or your network changes.</p><pre class="out" id="dnsOut" hidden></pre><button class="btn main" id="dnsBtn">Flush DNS</button></div>
+      <div class="tcard"><div class="ti">🪟</div><b>Old Windows installation</b><p id="woTxt">Windows.old and leftover upgrade files are removed safely by Windows’ own Disk Cleanup → <i>Clean up system files</i>.</p><button class="btn" id="dcBtn">Open Disk Cleanup</button></div>
+      <div class="tcard"><div class="ti">🧠</div><b>Storage Sense</b><p>Let Windows clean temp files and the Recycle Bin automatically on a schedule.</p><button class="btn" id="ssBtn">Open Storage Sense</button></div>
+      <div class="tcard"><div class="ti">🛡️</div><b>Administrator mode</b><p id="admTxt">Windows temp, update downloads, prefetch and logs need administrator permission.</p><button class="btn" id="admBtn2">Restart as administrator</button></div>
+      <div class="tcard"><div class="ti">🔄</div><b>Updates</b><p id="upTxt">You have version __VERSION__.</p><button class="btn" id="upBtn">Check for updates</button></div>
+      <div class="tcard"><div class="ti">✨</div><b>More free tools</b><p>Gmail Cleaner, CV Maker, Image Compressor, QR codes and more on the OPR X Tools website.</p><button class="btn" id="siteBtn2">Open OPR X Tools</button></div>
+    </div>
+  </div>
+
+  <div class="foot2"><span>OPR X PC Cleaner v__VERSION__ · runs only on this PC, nothing is uploaded</span><span><a id="fUpd">Check for updates</a> · <a id="fSite">optaxer.github.io/opr-x-tools</a></span></div>
+</div>
+
+<div class="act" id="act"><div class="t"><b id="actSize">0 B</b><span id="actTxt">selected</span></div><button class="btn main" id="actGo">Clean now</button></div>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#d4ff3b"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs></svg>
+
+<script src="/sfx.js"></script>
+<script>
+var TOKEN = '__TOKEN__', $ = function (id) { return document.getElementById(id); };
+var SFX = function (n) { if (window.OPRX_SFX) OPRX_SFX.play(n); };
+function api(path, body) {
+  return fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers: { 'X-OPRX-Token': TOKEN, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+    .then(function (r) { return r.json(); });
+}
+function job(kind, args, onTick) {
+  return api('start', Object.assign({ kind: kind }, args || {})).then(function (s) {
+    return new Promise(function (ok, no) {
+      (function poll() { api('job?id=' + s.job).then(function (j) { if (onTick) onTick(j); if (j.done) { j.error ? no(new Error(j.error)) : ok(j.result); } else setTimeout(poll, 250); }, no); })();
+    });
+  });
+}
+function act(name, extra) { return api('action', Object.assign({ name: name }, extra || {})); }
+function fmt(n) { n = +n || 0; var u = ['B', 'KB', 'MB', 'GB', 'TB'], i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return (i ? n.toFixed(n < 10 ? 2 : n < 100 ? 1 : 0) : n) + ' ' + u[i]; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function base(p) { return p.split('\\').pop(); } function dir(p) { var i = p.lastIndexOf('\\'); return i > 0 ? p.slice(0, i) : p; }
+function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2800); }
+function countTo(el, to, f) { var from = +el.dataset.n || 0, t0 = performance.now(); el.dataset.n = to; (function s(ts) { var p = Math.min(1, (ts - t0) / 900), v = from + (to - from) * (1 - Math.pow(1 - p, 3)); el.textContent = f(v); if (p < 1) requestAnimationFrame(s); })(t0); }
+var EYE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+
+/* keep the app alive while this window is open */
+setInterval(function () { api('ping').catch(function () {}); }, 4000);
+addEventListener('pagehide', function () { try { fetch('/api/bye', { method: 'POST', keepalive: true, headers: { 'X-OPRX-Token': TOKEN } }); } catch (e) {} });
+
+var INFO = null, META = [], JUNK = null, catOn = {}, off = new Set(), openCat = {}, filt = {}, shown = {}, rbOn = true;
+var LARGE = null, lgSel = new Set(), DUPES = null, dpSel = new Set(), tab = 'junk', scanning = false;
+
+/* ---------- start ---------- */
+Promise.all([api('info'), api('categories')]).then(function (r) {
+  INFO = r[0]; META = r[1]; META.forEach(function (m) { catOn[m.id] = m.checked; });
+  $('admPill').textContent = INFO.admin ? '🛡️ Administrator' : 'Standard mode'; $('admPill').classList.toggle('adm', INFO.admin);
+  $('adminBtn').hidden = INFO.admin; $('admBtn2').disabled = INFO.admin; if (INFO.admin) $('admTxt').textContent = 'Already running as administrator — every cleanup is available.';
+  if (INFO.windowsOld) $('woTxt').innerHTML = '<b style="color:var(--a3)">Windows.old was found on this PC.</b> Remove it safely with Disk Cleanup → <i>Clean up system files</i> → “Previous Windows installation(s)”.';
+  drawDrives(); whereTxt();
+  checkUpdate(false);
+});
+function drawDrives() {
+  $('drives').innerHTML = INFO.drives.map(function (d) { var used = d.total - d.free, p = d.total ? used / d.total * 100 : 0;
+    return '<div class="drv"><div class="lbl"><span>💽 ' + esc(d.name) + (d.label ? ' · ' + esc(d.label) : '') + '</span><b>' + fmt(d.free) + ' free of ' + fmt(d.total) + '</b></div><div class="bar"><i class="' + (p > 90 ? 'hot' : '') + '" style="width:0" data-w="' + p.toFixed(1) + '%"></i></div></div>'; }).join('');
+  requestAnimationFrame(function () { [].forEach.call(document.querySelectorAll('.bar i[data-w]'), function (i) { i.style.width = i.dataset.w; }); });
+}
+function refreshInfo() { api('info').then(function (i) { INFO = i; drawDrives(); }); }
+
+/* ---------- tabs ---------- */
+$('tabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; tab = b.dataset.t;
+  [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
+  [].forEach.call(document.querySelectorAll('.view'), function (v) { v.hidden = v.dataset.v !== tab; }); updateBar(); };
+
+/* ---------- junk scan ---------- */
+$('scanBtn').onclick = function () {
+  if (scanning) return; scanning = true; $('scanBtn').disabled = true; $('radar').classList.add('on'); $('heroLbl').textContent = 'scanning…';
+  $('tabs').children[0].click();
+  job('junk', { cats: [] }, function (j) { $('heroNum').textContent = fmt(j.bytes); $('heroLbl').textContent = j.phase.replace('Scanning ', '').replace('…', ''); })
+    .then(function (res) {
+      JUNK = {}; res.forEach(function (c) { JUNK[c.id] = c; }); off = new Set(); shown = {};
+      rbOn = JUNK.recyclebin && JUNK.recyclebin.count > 0;
+      drawJunk(); SFX('success');
+      var t = junkTotals(); countTo($('heroNum'), t.all, fmt); $('heroLbl').textContent = 'junk found';
+      $('heroTitle').innerHTML = 'Found <span class="grad">' + fmt(t.all) + '</span> you can free'; $('heroSub').textContent = 'Everything is listed below. Untick any category or single file you want to keep, then press Clean now.';
+    }, function (e) { SFX('error'); toast('Scan failed: ' + e.message); })
+    .then(function () { scanning = false; $('scanBtn').disabled = false; $('scanBtn').textContent = '🔄 Scan again'; $('radar').classList.remove('on'); });
+};
+function selFiles(id) { var c = JUNK[id]; if (!c || !catOn[id]) return []; return c.files.filter(function (f) { return !off.has(f.id); }); }
+function junkTotals() {
+  var sel = 0, n = 0, all = 0;
+  META.forEach(function (m) { var c = JUNK && JUNK[m.id]; if (!c) return; all += c.total; selFiles(m.id).forEach(function (f) { sel += f.s; n++; }); });
+  if (JUNK && JUNK.recyclebin) { all += JUNK.recyclebin.size; if (rbOn) { sel += JUNK.recyclebin.size; n += JUNK.recyclebin.count; } }
+  return { sel: sel, n: n, all: all };
+}
+function drawJunk() {
+  var h = '';
+  META.forEach(function (m, i) {
+    var c = JUNK[m.id]; if (!c) return;
+    var badges = '';
+    if (c.needsAdmin) badges += '<span class="bd warn">🛡️ Needs administrator' + (c.denied ? ' — some files hidden' : '') + '</span>';
+    else if (c.denied) badges += '<span class="bd warn">' + c.denied + ' folder(s) locked</span>';
+    if (c.young) badges += '<span class="bd">' + c.young.toLocaleString() + ' recent file(s) kept for safety</span>';
+    if (!c.files.length && !c.needsAdmin) badges += '<span class="bd ok">✓ Already clean</span>';
+    h += '<div class="cat' + (openCat[m.id] ? ' open' : '') + '" id="c_' + m.id + '" style="animation-delay:' + i * 40 + 'ms">' +
+      '<div class="ch" data-open="' + m.id + '"><input type="checkbox" class="ck" data-cat="' + m.id + '"' + (c.files.length ? '' : ' disabled') + '><div class="ic">' + m.icon + '</div>' +
+      '<div style="min-width:0"><div class="nm">' + esc(m.name) + '</div><div class="ds">' + esc(m.desc) + '</div>' + (badges ? '<div class="badges">' + badges + '</div>' : '') + '</div>' +
+      '<div class="sz" id="sz_' + m.id + '"></div><div class="caret">⌄</div></div>' +
+      '<div class="files" id="f_' + m.id + '"' + (openCat[m.id] ? '' : ' hidden') + '></div></div>';
+  });
+  var rb = JUNK.recyclebin;
+  if (rb) h += '<div class="cat"><div class="ch" style="cursor:default"><input type="checkbox" class="ck" id="rbCk"' + (rb.count ? (rbOn ? ' checked' : '') : ' disabled') + '><div class="ic">🗑️</div><div><div class="nm">Recycle Bin</div><div class="ds">Files you already deleted. Emptying it cannot be undone.</div>' + (rb.count ? '' : '<div class="badges"><span class="bd ok">✓ Already empty</span></div>') + '</div><div class="sz">' + fmt(rb.size) + '<small>' + rb.count.toLocaleString() + ' items</small></div><div></div></div></div>';
+  if (JUNK.windowsold && JUNK.windowsold.exists) h += '<div class="cat"><div class="ch" style="cursor:default"><span></span><div class="ic">🪟</div><div><div class="nm">Previous Windows installation (Windows.old)</div><div class="ds">Can be many GB. Windows removes it safely with Disk Cleanup.</div></div><button class="btn sm" data-dc="1">Open Disk Cleanup</button><div></div></div></div>';
+  $('junkList').innerHTML = h;
+  META.forEach(function (m) { if (JUNK[m.id]) { paintCat(m.id); if (openCat[m.id]) drawFiles(m.id); } });
+  updateBar();
+}
+function paintCat(id) {
+  var c = JUNK[id], sel = selFiles(id), s = 0; sel.forEach(function (f) { s += f.s; });
+  var ck = document.querySelector('[data-cat="' + id + '"]'); if (!ck) return;
+  ck.checked = catOn[id] && sel.length > 0; ck.indeterminate = catOn[id] && sel.length > 0 && sel.length < c.files.length;
+  $('sz_' + id).innerHTML = (catOn[id] && sel.length < c.files.length && sel.length ? fmt(s) + ' <span class="muted" style="font-weight:500">of ' + fmt(c.total) + '</span>' : fmt(c.total)) + '<small>' + c.files.length.toLocaleString() + ' files</small>';
+  $('c_' + id).style.opacity = catOn[id] || !c.files.length ? 1 : .6;
+}
+function drawFiles(id) {
+  var c = JUNK[id], box = $('f_' + id), q = (filt[id] || '').toLowerCase(), list = q ? c.files.filter(function (f) { return f.p.toLowerCase().indexOf(q) >= 0; }) : c.files, lim = shown[id] || 200;
+  if (!c.files.length) { box.innerHTML = '<div class="muted" style="padding:8px">' + (c.needsAdmin ? 'Restart as administrator to see and clean these files.' : 'Nothing to clean here.') + '</div>'; return; }
+  var keepFocus = document.activeElement && document.activeElement.dataset.q === id;
+  box.innerHTML = '<div class="ftools"><input class="in" data-q="' + id + '" placeholder="Search ' + c.files.length.toLocaleString() + ' files…" value="' + esc(filt[id] || '') + '"><button class="btn sm" data-all="' + id + '">Select all</button><button class="btn sm" data-none="' + id + '">Select none</button></div>' +
+    '<div class="rows">' + list.slice(0, lim).map(function (f) { var on = catOn[id] && !off.has(f.id);
+      return '<div class="fr' + (on ? '' : ' off') + '"><input type="checkbox" class="ck" data-f="' + f.id + '" data-c="' + id + '"' + (on ? ' checked' : '') + '><div class="fn" title="' + esc(f.p) + '">' + esc(base(f.p)) + '<small>' + esc(dir(f.p)) + '</small></div><div class="s">' + fmt(f.s) + '</div><div class="d">' + f.m + '</div><button class="rv" data-rv="' + f.id + '" title="Show in folder">' + EYE + '</button></div>'; }).join('') + '</div>' +
+    (list.length > lim ? '<button class="btn sm more" data-more="' + id + '">Show more (' + (list.length - lim).toLocaleString() + ' left)</button>' : '');
+  if (keepFocus) { var inp = box.querySelector('[data-q]'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+}
+$('junkList').addEventListener('click', function (e) {
+  var t = e.target;
+  if (t.dataset.dc) return act('diskcleanup');
+  if (t.matches('[data-cat]')) { e.stopPropagation(); var id = t.dataset.cat, c = JUNK[id], sel = selFiles(id);
+    if (catOn[id] && sel.length === c.files.length) catOn[id] = false; else { catOn[id] = true; c.files.forEach(function (f) { off.delete(f.id); }); }
+    paintCat(id); if (openCat[id]) drawFiles(id); updateBar(); return; }
+  if (t.id === 'rbCk') { rbOn = t.checked; updateBar(); return; }
+  var rv = t.closest('[data-rv]'); if (rv) { act('reveal', { id: rv.dataset.rv }); return; }
+  if (t.dataset.all || t.dataset.none) { var cid = t.dataset.all || t.dataset.none, cc = JUNK[cid], qq = (filt[cid] || '').toLowerCase();
+    cc.files.forEach(function (f) { if (qq && f.p.toLowerCase().indexOf(qq) < 0) return; if (t.dataset.all) off.delete(f.id); else off.add(f.id); });
+    if (t.dataset.all) catOn[cid] = true; paintCat(cid); drawFiles(cid); updateBar(); return; }
+  if (t.dataset.more) { shown[t.dataset.more] = (shown[t.dataset.more] || 200) + 500; drawFiles(t.dataset.more); return; }
+  if (t.matches('[data-f]')) { var c2 = t.dataset.c, fid = t.dataset.f;
+    if (!catOn[c2]) { catOn[c2] = true; JUNK[c2].files.forEach(function (f) { if (f.id !== fid) off.add(f.id); }); off.delete(fid); }
+    else if (t.checked) off.delete(fid); else off.add(fid);
+    t.closest('.fr').classList.toggle('off', !t.checked); paintCat(c2); updateBar(); return; }
+  var hd = t.closest('[data-open]'); if (hd) { var oid = hd.dataset.open; openCat[oid] = !openCat[oid]; $('c_' + oid).classList.toggle('open', openCat[oid]); $('f_' + oid).hidden = !openCat[oid]; if (openCat[oid]) drawFiles(oid); }
+});
+$('junkList').addEventListener('input', function (e) { var id = e.target.dataset.q; if (!id) return; filt[id] = e.target.value; shown[id] = 200; clearTimeout(e.target._h); e.target._h = setTimeout(function () { drawFiles(id); }, 160); });
+
+/* ---------- where-to-look ---------- */
+var lgRoots = null, dpRoots = null, lgMode = 'mine', dpMode = 'mine';
+function seg(el, fn) { el.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; fn(b.dataset.v, function () { [].forEach.call(el.children, function (x) { x.classList.toggle('on', x === b); }); }); }); }
+function pick() { toast('Choose a folder in the window that just opened…'); return act('pickfolder'); }
+seg($('lgWhere'), function (v, mark) {
+  if (v === 'pick') pick().then(function (r) { if (r.ok) { lgMode = 'pick'; lgRoots = [r.path]; mark(); whereTxt(); } });
+  else { lgMode = v; lgRoots = v === 'all' ? INFO.drives.map(function (d) { return d.name + '\\'; }) : null; mark(); whereTxt(); } });
+seg($('dpWhere'), function (v, mark) {
+  if (v === 'pick') pick().then(function (r) { if (r.ok) { dpMode = 'pick'; dpRoots = [r.path]; mark(); whereTxt(); } });
+  else { dpMode = v; dpRoots = null; mark(); whereTxt(); } });
+function whereTxt() {
+  var mine = 'Desktop, Downloads, Documents, Pictures, Videos and Music';
+  $('lgWhereTxt').textContent = 'Looking in: ' + (lgRoots ? lgRoots.join(', ') + (lgMode === 'all' ? ' (Windows & program folders are skipped)' : '') : 'your whole user folder (' + (INFO ? INFO.home : '') + ')');
+  $('dpWhereTxt').textContent = 'Looking in: ' + (dpRoots ? dpRoots.join(', ') : mine);
+}
+function chips(el) { el.addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; [].forEach.call(el.children, function (x) { x.classList.toggle('on', x === b); }); }); }
+chips($('lgMin')); chips($('dpMin'));
+function chipVal(el) { var b = el.querySelector('.chip.on'); return b ? +b.dataset.v : 0; }
+
+/* ---------- large files ---------- */
+$('lgScan').onclick = function () {
+  var btn = this; btn.disabled = true; lgSel = new Set();
+  var roots = lgRoots || (INFO ? [INFO.home] : []);
+  $('lgOut').innerHTML = '<div class="empty"><div class="radar on" style="width:120px;height:120px;margin:0 auto 12px"><div class="mid"><b id="lgN" style="font-size:18px">0</b><span>files</span></div></div><span id="lgP">Starting…</span></div>';
+  job('large', { roots: roots, minMB: chipVal($('lgMin')), appdata: $('lgApp').checked }, function (j) { var n = $('lgN'); if (n) { n.textContent = j.total.toLocaleString(); $('lgP').textContent = j.count + ' large file(s) so far · ' + j.phase; } })
+    .then(function (r) { LARGE = r; drawLarge(); SFX(r.length ? 'success' : 'select'); }, function (e) { SFX('error'); toast(e.message); })
+    .then(function () { btn.disabled = false; });
+};
+var TYPE = function (p) { var e = (p.split('.').pop() || '').toLowerCase();
+  return /^(mp4|mkv|avi|mov|wmv|webm|m4v)$/.test(e) ? '🎬' : /^(iso|img|vhd|vhdx|vmdk)$/.test(e) ? '💿' : /^(zip|rar|7z|tar|gz)$/.test(e) ? '🗜️' : /^(exe|msi|msix)$/.test(e) ? '⚙️' : /^(jpg|jpeg|png|psd|raw|cr2|nef|heic)$/.test(e) ? '🖼️' : /^(mp3|wav|flac|m4a)$/.test(e) ? '🎵' : /^(pdf|docx?|pptx?|xlsx?)$/.test(e) ? '📄' : '📁'; };
+function drawLarge() {
+  if (!LARGE.length) { $('lgOut').innerHTML = '<div class="empty"><b>🎉</b>No files bigger than ' + fmt(chipVal($('lgMin')) * 1048576) + ' here.</div>'; $('nLarge').textContent = ''; updateBar(); return; }
+  var max = LARGE[0].s, tot = 0; LARGE.forEach(function (f) { tot += f.s; });
+  $('nLarge').textContent = LARGE.length;
+  $('lgOut').innerHTML = '<div class="lbl"><span>' + LARGE.length + ' large files · ' + fmt(tot) + ' in total</span><span><button class="btn sm" id="lgAll">Select all</button> <button class="btn sm" id="lgNone">Select none</button></span></div>' +
+    '<div class="rows" style="max-height:560px">' + LARGE.map(function (f) { return '<div class="fr' + (lgSel.has(f.id) ? '' : ' off') + '" style="opacity:1"><input type="checkbox" class="ck" data-lg="' + f.id + '"' + (lgSel.has(f.id) ? ' checked' : '') + '><div class="fn" title="' + esc(f.p) + '">' + TYPE(f.p) + ' ' + esc(base(f.p)) + '<small>' + esc(dir(f.p)) + '</small><div class="sbar"><i style="width:' + (f.s / max * 100).toFixed(1) + '%"></i></div></div><div class="s"><b>' + fmt(f.s) + '</b></div><div class="d">' + f.m + '</div><button class="rv" data-rv="' + f.id + '" title="Show in folder">' + EYE + '</button></div>'; }).join('') + '</div>' +
+    '<div class="hint" style="margin-top:8px">Selected files go to the <b>Recycle Bin</b>, so you can still restore them.</div>';
+  updateBar();
+}
+$('lgOut').addEventListener('click', function (e) {
+  var t = e.target, rv = t.closest('[data-rv]'); if (rv) return act('reveal', { id: rv.dataset.rv });
+  if (t.id === 'lgAll' || t.id === 'lgNone') { LARGE.forEach(function (f) { t.id === 'lgAll' ? lgSel.add(f.id) : lgSel.delete(f.id); }); drawLarge(); return; }
+  if (t.dataset.lg) { t.checked ? lgSel.add(t.dataset.lg) : lgSel.delete(t.dataset.lg); updateBar(); }
+});
+
+/* ---------- duplicates ---------- */
+$('dpScan').onclick = function () {
+  var btn = this; btn.disabled = true; dpSel = new Set();
+  $('dpOut').innerHTML = '<div class="empty"><div class="radar on" style="width:120px;height:120px;margin:0 auto 12px"><div class="mid"><b id="dpN" style="font-size:18px">0</b><span>files</span></div></div><span id="dpP">Starting…</span></div>';
+  job('dupes', { roots: dpRoots || [], minKB: chipVal($('dpMin')) }, function (j) { var n = $('dpN'); if (n) { n.textContent = j.total.toLocaleString(); $('dpP').textContent = j.phase + (j.count ? ' · ' + j.count + ' extra copies (' + fmt(j.bytes) + ')' : ''); } })
+    .then(function (r) { DUPES = r; autoSel(); drawDupes(); SFX(r.length ? 'success' : 'select'); }, function (e) { SFX('error'); toast(e.message); })
+    .then(function () { btn.disabled = false; });
+};
+function autoSel() {
+  dpSel = new Set(); var how = $('dpKeep').value;
+  (DUPES || []).forEach(function (g) { var keep = g.files[0];
+    g.files.forEach(function (f) { if (how === 'newest' ? f.m > keep.m : how === 'short' ? f.p.length < keep.p.length : f.m < keep.m) keep = f; });
+    g.files.forEach(function (f) { if (f !== keep) dpSel.add(f.id); }); });
+}
+$('dpKeep').onchange = function () { if (DUPES) { autoSel(); drawDupes(); } };
+function drawDupes() {
+  if (!DUPES.length) { $('dpOut').innerHTML = '<div class="empty"><b>🎉</b>No duplicate files found.</div>'; $('nDupes').textContent = ''; updateBar(); return; }
+  var waste = 0; DUPES.forEach(function (g) { waste += g.size * (g.files.length - 1); }); $('nDupes').textContent = DUPES.length;
+  $('dpOut').innerHTML = '<div class="lbl"><span>' + DUPES.length + ' groups of identical files · ' + fmt(waste) + ' wasted</span><span><button class="btn sm" id="dpReset">Re-apply auto-select</button> <button class="btn sm" id="dpNone">Select none</button></span></div>' +
+    '<div style="max-height:620px;overflow:auto">' + DUPES.slice(0, 400).map(function (g, gi) { var allSel = g.files.every(function (f) { return dpSel.has(f.id); });
+      return '<div class="grp" style="animation-delay:' + Math.min(gi, 12) * 30 + 'ms"><div class="gh"><span><b>' + g.files.length + ' copies</b> of ' + fmt(g.size) + '</span>' + (allSel ? '<span class="allwarn">⚠️ every copy is selected</span>' : '<span>keeping ' + (g.files.length - g.files.filter(function (f) { return dpSel.has(f.id); }).length) + '</span>') + '</div>' +
+        g.files.map(function (f) { var on = dpSel.has(f.id); return '<div class="fr' + (on ? '' : ' off') + '" style="opacity:1"><input type="checkbox" class="ck" data-dp="' + f.id + '"' + (on ? ' checked' : '') + '><div class="fn" title="' + esc(f.p) + '">' + esc(base(f.p)) + (on ? '' : '<span class="keep">KEEP</span>') + '<small>' + esc(dir(f.p)) + '</small></div><div class="s">' + fmt(f.s) + '</div><div class="d">' + f.m + '</div><button class="rv" data-rv="' + f.id + '" title="Show in folder">' + EYE + '</button></div>'; }).join('') + '</div>'; }).join('') + '</div>' +
+    (DUPES.length > 400 ? '<div class="hint">Showing the 400 biggest groups.</div>' : '') + '<div class="hint" style="margin-top:8px">Selected copies go to the <b>Recycle Bin</b>, so you can still restore them.</div>';
+  updateBar();
+}
+$('dpOut').addEventListener('click', function (e) {
+  var t = e.target, rv = t.closest('[data-rv]'); if (rv) return act('reveal', { id: rv.dataset.rv });
+  if (t.id === 'dpReset') { autoSel(); drawDupes(); return; } if (t.id === 'dpNone') { dpSel = new Set(); drawDupes(); return; }
+  if (t.dataset.dp) { t.checked ? dpSel.add(t.dataset.dp) : dpSel.delete(t.dataset.dp); var y = $('dpOut').querySelector('[style*="overflow:auto"]').scrollTop; drawDupes(); $('dpOut').querySelector('[style*="overflow:auto"]').scrollTop = y; }
+});
+
+/* ---------- action bar + cleaning ---------- */
+function current() {
+  if (tab === 'junk' && JUNK) { var t = junkTotals(); return { n: t.n, size: t.sel, label: 'junk selected', btn: 'Clean now' }; }
+  if (tab === 'large' && LARGE) { var s = 0; LARGE.forEach(function (f) { if (lgSel.has(f.id)) s += f.s; }); return { n: lgSel.size, size: s, label: 'large file(s) selected', btn: 'Move to Recycle Bin' }; }
+  if (tab === 'dupes' && DUPES) { var s2 = 0; DUPES.forEach(function (g) { g.files.forEach(function (f) { if (dpSel.has(f.id)) s2 += f.s; }); }); return { n: dpSel.size, size: s2, label: 'duplicate copies selected', btn: 'Move to Recycle Bin' }; }
+  return null;
+}
+function updateBar() {
+  var c = current(), bar = $('act');
+  if (!c || !c.n) { bar.classList.remove('show'); return; }
+  $('actSize').textContent = fmt(c.size); $('actTxt').textContent = c.n.toLocaleString() + ' ' + c.label; $('actGo').textContent = c.btn; bar.classList.add('show');
+  if (tab === 'junk') { var t = junkTotals(); $('nJunk').textContent = fmt(t.all); }
+}
+function modal(html) { $('modal').innerHTML = html; $('ov').classList.add('open'); }
+function closeModal() { $('ov').classList.remove('open'); }
+$('ov').addEventListener('click', function (e) { if (e.target.id === 'ov' && !$('ov').dataset.lock) closeModal(); });
+
+$('actGo').onclick = function () {
+  var c = current(); if (!c) return; var rows = '', ids = [], warn = '', rb = false;
+  if (tab === 'junk') {
+    META.forEach(function (m) { var s = selFiles(m.id); if (!s.length) return; var z = 0; s.forEach(function (f) { z += f.s; ids.push(f.id); }); rows += '<div class="sumrow"><span>' + m.icon + ' ' + esc(m.name) + '</span><b>' + s.length.toLocaleString() + ' files · ' + fmt(z) + '</b></div>'; });
+    if (rbOn && JUNK.recyclebin && JUNK.recyclebin.count) { rb = true; rows += '<div class="sumrow"><span>🗑️ Empty the Recycle Bin</span><b>' + JUNK.recyclebin.count + ' items · ' + fmt(JUNK.recyclebin.size) + '</b></div>'; }
+    warn = 'Junk files are deleted permanently. Files that are in use are skipped automatically.';
+  } else {
+    var src = tab === 'large' ? LARGE.filter(function (f) { return lgSel.has(f.id); }) : [].concat.apply([], DUPES.map(function (g) { return g.files.filter(function (f) { return dpSel.has(f.id); }); }));
+    src.forEach(function (f) { ids.push(f.id); });
+    rows = src.slice(0, 8).map(function (f) { return '<div class="sumrow"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%">' + esc(base(f.p)) + '</span><b>' + fmt(f.s) + '</b></div>'; }).join('') + (src.length > 8 ? '<div class="sumrow"><span>…and ' + (src.length - 8) + ' more</span><b></b></div>' : '');
+    warn = 'These go to the Recycle Bin — you can restore them from there.';
+    if (tab === 'dupes' && DUPES.some(function (g) { return g.files.every(function (f) { return dpSel.has(f.id); }); })) warn = '<span class="allwarn">⚠️ For some files every copy is selected — no copy will be kept.</span> ' + warn;
+  }
+  modal('<h2 style="margin:0 0 4px">Ready to clean ' + fmt(c.size) + '?</h2><p class="muted" style="margin:0 0 12px">' + warn + '</p>' + rows +
+    '<div class="btns" style="margin-top:16px"><button class="btn" id="mBack">Review again</button><button class="btn main" id="mGo">' + (tab === 'junk' ? '🧹 Clean ' : '🗑️ Move ') + fmt(c.size) + '</button></div>');
+  $('mBack').onclick = closeModal;
+  $('mGo').onclick = function () { runClean(ids, rb, c.size); };
+};
+function runClean(ids, rb, planned) {
+  $('ov').dataset.lock = 1; var C = 2 * Math.PI * 74;
+  modal('<div class="center"><div class="ring"><svg viewBox="0 0 170 170"><circle class="bgc" cx="85" cy="85" r="74"/><circle class="fg" id="rFg" cx="85" cy="85" r="74" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg><div class="lab"><div><b id="rPct">0%</b><span id="rFreed">0 B freed</span></div></div></div><div class="muted" id="rPh">Starting…</div></div>');
+  SFX('whoosh');
+  job('delete', { ids: ids, recycleBin: rb }, function (j) { var p = j.total ? j.count / j.total : 0; $('rFg').style.strokeDashoffset = C * (1 - p); $('rPct').textContent = Math.round(p * 100) + '%'; $('rFreed').textContent = fmt(j.bytes) + ' freed'; $('rPh').textContent = j.phase; })
+    .then(function (r) {
+      delete $('ov').dataset.lock; SFX(r.ok ? 'success' : 'error');
+      modal('<div class="center"><div class="done-ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
+        '<h2 style="margin:0">' + fmt(r.freed) + ' freed!</h2><p class="muted">' + r.ok.toLocaleString() + ' item(s) cleaned' + (r.failed ? ' · ' + r.failed.toLocaleString() + ' skipped (in use or protected — that’s normal)' : '') + '</p>' +
+        (r.errors.length ? '<details style="text-align:left"><summary class="muted" style="cursor:pointer">See skipped files</summary><div class="errs">' + r.errors.map(function (x) { return '<div>• ' + esc(base(x.p)) + ' — ' + esc(x.why) + '</div>'; }).join('') + '</div></details>' : '') +
+        '<div class="btns" style="margin-top:16px"><button class="btn main" id="mOk">Done</button></div></div>');
+      $('mOk').onclick = closeModal;
+      refreshInfo();
+      if (tab === 'junk') $('scanBtn').click();
+      else if (tab === 'large') { LARGE = LARGE.filter(function (f) { return !lgSel.has(f.id); }); lgSel = new Set(); drawLarge(); }
+      else { DUPES = DUPES.map(function (g) { return { size: g.size, files: g.files.filter(function (f) { return !dpSel.has(f.id); }) }; }).filter(function (g) { return g.files.length > 1; }); dpSel = new Set(); autoSel(); drawDupes(); }
+    }, function (e) { delete $('ov').dataset.lock; SFX('error'); closeModal(); toast('Cleaning stopped: ' + e.message); });
+}
+
+/* ---------- tools ---------- */
+$('dnsBtn').onclick = function () { var b = this; b.disabled = true; act('flushdns').then(function (r) { $('dnsOut').hidden = false; $('dnsOut').textContent = r.output || (r.ok ? 'Done.' : 'Failed.'); SFX(r.ok ? 'success' : 'error'); b.disabled = false; }); };
+$('dcBtn').onclick = function () { act('diskcleanup'); };
+$('ssBtn').onclick = function () { act('storagesense'); };
+function goAdmin() { act('admin').then(function (r) { if (r.ok) { toast('Restarting as administrator…'); setTimeout(function () { window.close(); }, 900); } else { SFX('error'); toast(r.error); } }); }
+$('adminBtn').onclick = goAdmin; $('admBtn2').onclick = goAdmin;
+function openSite(path) { act('openurl', { url: (INFO ? INFO.site : 'https://optaxer.github.io/opr-x-tools/') + (path || '') }); }
+$('siteBtn').onclick = function () { openSite(); }; $('siteBtn2').onclick = function () { openSite(); }; $('fSite').onclick = function () { openSite(); };
+
+/* ---------- updates ---------- */
+var UPD = null;
+function checkUpdate(manual) {
+  if (manual) $('upTxt').textContent = 'Checking…';
+  return api('update').then(function (u) {
+    UPD = u;
+    if (!u.ok) { $('upTxt').textContent = 'Couldn’t check for updates (offline?). You have v' + u.current + '.'; if (manual) { SFX('error'); toast('Update check failed'); } return; }
+    if (u.available) {
+      $('updV').textContent = u.latest; $('updD').textContent = u.date ? '· ' + u.date : '';
+      $('updN').innerHTML = (u.notes || []).slice(0, 4).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('');
+      $('upd').classList.add('show'); $('upTxt').innerHTML = '<b style="color:var(--a1)">Version ' + esc(u.latest) + ' is available!</b> You have v' + esc(u.current) + '.';
+      if (!manual) SFX('select');
+    } else { $('upTxt').textContent = 'You have the latest version (v' + u.current + ').'; if (manual) { SFX('success'); toast('You’re up to date ✓'); } }
+  });
+}
+$('upBtn').onclick = function () { checkUpdate(true); }; $('fUpd').onclick = function () { checkUpdate(true); };
+$('updGo').onclick = function () { act('openurl', { url: UPD.page }); };
+$('updX').onclick = function () { $('upd').classList.remove('show'); };
+</script>
+</body>
+</html>

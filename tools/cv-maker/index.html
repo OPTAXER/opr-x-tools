@@ -603,6 +603,7 @@ function download(){
   $('dlDone').innerHTML = '<div class="done-box"><div class="tick"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
     '<b style="font-size:18px">' + esc(base + ext) + ' downloaded!</b><div style="color:var(--muted);margin:4px 0 16px">Want another format too? Pick one above and download again.</div></div>';
   toast('Your CV is ready 🎉');
+  if (window.OPRX_SFX) OPRX_SFX.play('success');
 }
 
 /* ---------- PDF (Helvetica, A4, real selectable text) ---------- */
@@ -749,5 +750,6 @@ if (maxStep > 0 && maxStep < STEPS.length) { step = Math.min(maxStep, STEPS.leng
 render();
 if (maxStep > 0) toast('Welcome back — your answers were saved');
 </script>
+<script src="../../assets/sfx.js"></script>
 </body>
 </html>

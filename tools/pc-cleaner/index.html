@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Cleaner for Windows · OPR X Tools</title>
+<meta name="description" content="Free Windows PC cleaner: temp files, Windows Update leftovers, prefetch, caches, crash dumps, large files and duplicates. Review every file before it is deleted. Tiny, open source, no ads.">
+<link rel="icon" href="source/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/tool.css">
+<style>
+  .hero { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:34px; align-items:center; padding:24px 0 10px; }
+  @media (max-width:900px) { .hero { grid-template-columns:minmax(0,1fr); } }
+  .hero h1 { font-size:clamp(34px,5.4vw,60px); line-height:1.02; letter-spacing:-.04em; margin:14px 0 14px; font-weight:900; }
+  .kick { display:inline-flex; gap:8px; align-items:center; font-size:12.5px; font-weight:700; padding:6px 12px; border-radius:99px; border:1px solid rgba(182,255,59,.35); color:#d9f99d; background:rgba(182,255,59,.06); }
+  .kick i { width:7px; height:7px; border-radius:50%; background:#b6ff3b; box-shadow:0 0 10px #b6ff3b; animation:pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity:.35; } }
+  .dl { display:flex; gap:12px; flex-wrap:wrap; margin:22px 0 10px; align-items:center; }
+  .dl .btn.main { font-size:16px; padding:15px 26px; border-radius:15px; }
+  .meta { color:var(--dim); font-size:12.5px; }
+  .shot { border-radius:22px; border:1px solid var(--line2); background:linear-gradient(160deg,rgba(182,255,59,.08),rgba(0,0,0,.4)); padding:16px; box-shadow:0 40px 80px -40px rgba(182,255,59,.35); transform:perspective(1200px) rotateY(-8deg) rotateX(3deg); transition:transform .6s; animation:rise .7s .15s both; }
+  .shot:hover { transform:none; }
+  .win { border-radius:14px; background:#070907; border:1px solid var(--line); overflow:hidden; }
+  .wbar { display:flex; gap:6px; padding:10px 12px; border-bottom:1px solid var(--line); align-items:center; font-size:12px; color:var(--muted); }
+  .wbar b { width:10px; height:10px; border-radius:50%; background:#2a2f25; } .wbar span { margin-left:8px; }
+  .wbody { padding:14px; display:grid; gap:8px; }
+  .mrow { display:grid; grid-template-columns:18px 26px 1fr auto; gap:10px; align-items:center; padding:9px 10px; border-radius:10px; border:1px solid var(--line); font-size:13px; animation:rise .5s both; }
+  .mrow .ck { width:16px; height:16px; border-radius:5px; background:linear-gradient(135deg,#d4ff3b,#84cc16); display:grid; place-items:center; }
+  .mrow .ck.no { background:none; border:1.5px solid var(--line2); }
+  .mrow em { font-style:normal; font-weight:800; color:var(--a1); }
+  .mtot { display:flex; justify-content:space-between; align-items:center; margin-top:4px; padding:10px 12px; border-radius:12px; background:rgba(182,255,59,.08); border:1px solid rgba(182,255,59,.3); font-size:13px; }
+  .mtot b { font-size:17px; }
+  .sect { margin-top:46px; } .sect h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.03em; margin:0 0 6px; } .sect > p { color:var(--muted); margin:0 0 18px; }
+  .grid3 { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+  .f3 { border:1px solid var(--line); border-radius:18px; padding:18px; background:rgba(255,255,255,.02); transition:.25s; animation:rise .5s both; }
+  .f3:hover { border-color:rgba(182,255,59,.35); transform:translateY(-3px); }
+  .f3 .ic { font-size:26px; } .f3 b { display:block; margin:8px 0 4px; } .f3 p { margin:0; color:var(--muted); font-size:13.5px; line-height:1.55; }
+  .f3 .tg { display:inline-block; margin-top:10px; font-size:11px; font-weight:700; padding:3px 8px; border-radius:99px; background:rgba(250,204,21,.12); color:#fde68a; }
+  .steps { counter-reset:s; display:grid; gap:10px; }
+  .step { display:grid; grid-template-columns:42px 1fr; gap:14px; align-items:start; padding:14px 16px; border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.02); }
+  .step::before { counter-increment:s; content:counter(s); width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-weight:900; color:#0a0a0a; background:linear-gradient(135deg,#d4ff3b,#22c55e); }
+  .step b { display:block; margin-bottom:2px; } .step span { color:var(--muted); font-size:13.5px; }
+  kbd { font:inherit; font-size:12px; font-weight:700; padding:2px 7px; border-radius:6px; border:1px solid var(--line2); background:rgba(255,255,255,.05); color:var(--ink); }
+  .cl { border:1px solid var(--line); border-radius:16px; padding:16px 18px; background:rgba(255,255,255,.02); }
+  .cl ul { margin:8px 0 0; padding-left:20px; color:var(--muted); } .cl li { margin:4px 0; }
+  .hash { font-family:ui-monospace,Consolas,monospace; font-size:12px; word-break:break-all; color:#d9f99d; background:#060806; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:8px; }
+  .faq details { border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:8px; background:rgba(255,255,255,.02); }
+  .faq summary { cursor:pointer; font-weight:700; } .faq p { color:var(--muted); margin:10px 0 0; font-size:14px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="gridbg"></div>
+
+<div class="wrap">
+  <div class="top">
+    <a class="home" href="../../" title="Back to OPR X Tools"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></i>Home</a>
+    <div class="brand">
+      <div class="logo" style="background:none;box-shadow:none;overflow:hidden"><img src="source/icon.png" alt="" width="40" height="40" style="display:block"></div>
+      <div><span class="grad">PC</span> Cleaner<small>by OPR X Tools · for Windows</small></div>
+    </div>
+    <div class="topr"><span class="privacy"><i></i>Runs 100% on your PC</span></div>
+  </div>
+
+  <div class="hero">
+    <div>
+      <span class="kick"><i></i>Free Windows app · <span id="vTop">v1.0.0</span></span>
+      <h1>Clean your PC.<br><span class="grad">Keep what matters.</span></h1>
+      <p class="sub" style="max-width:560px">Finds temporary files, old Windows Update downloads, prefetch, crash dumps, browser caches, huge forgotten files and duplicates. Every file is listed with a checkbox, so <b style="color:var(--ink)">you decide what gets deleted</b>.</p>
+      <div class="dl">
+        <a class="btn main" id="dlBtn" href="OPRX-PC-Cleaner.exe" download data-sfx="success">⬇️ Download for Windows</a>
+        <a class="btn" href="#how">How to install</a>
+      </div>
+      <div class="meta"><span id="dlMeta">Windows 10 / 11 · ~130 KB · no installer, no ads</span></div>
+    </div>
+    <div class="shot" aria-hidden="true">
+      <div class="win">
+        <div class="wbar"><b></b><b></b><b></b><span>OPR X PC Cleaner</span></div>
+        <div class="wbody">
+          <div class="mrow" style="animation-delay:.2s"><span class="ck">✓</span><span>🗂️</span><span>Temporary files</span><em>1.2 GB</em></div>
+          <div class="mrow" style="animation-delay:.3s"><span class="ck">✓</span><span>🪟</span><span>Windows Update downloads</span><em>860 MB</em></div>
+          <div class="mrow" style="animation-delay:.4s"><span class="ck">✓</span><span>🌐</span><span>Browser caches</span><em>740 MB</em></div>
+          <div class="mrow" style="animation-delay:.5s"><span class="ck no"></span><span>⚡</span><span>Prefetch</span><em style="color:var(--dim)">38 MB</em></div>
+          <div class="mrow" style="animation-delay:.6s"><span class="ck">✓</span><span>💥</span><span>Crash dumps &amp; error reports</span><em>310 MB</em></div>
+          <div class="mtot"><span>Ready to free</span><b class="grad">3.1 GB</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>What it cleans</h2>
+    <p>Only files that are safe to remove. Temp files younger than 24 hours are left alone, because an app may still be using them.</p>
+    <div class="grid3">
+      <div class="f3"><div class="ic">🗂️</div><b>Temporary files</b><p>Your %TEMP% folder and the Windows temp folder, which fill up with leftovers from installers and apps.</p></div>
+      <div class="f3"><div class="ic">🪟</div><b>Old Windows Update files</b><p>Downloaded update packages and Delivery Optimization cache that Windows has already installed.</p><span class="tg">needs admin</span></div>
+      <div class="f3"><div class="ic">⚡</div><b>Prefetch</b><p>Windows rebuilds these launch-speed hints automatically. Unticked by default, available if you want it.</p><span class="tg">needs admin</span></div>
+      <div class="f3"><div class="ic">💥</div><b>Crash dumps &amp; error reports</b><p>Memory dumps, minidumps and Windows Error Reporting files from old crashes.</p></div>
+      <div class="f3"><div class="ic">🌐</div><b>Browser caches</b><p>Chrome, Edge, Brave and Firefox caches. Your passwords, history, cookies and tabs are <b>never</b> touched.</p></div>
+      <div class="f3"><div class="ic">🖼️</div><b>Thumbnail cache &amp; logs</b><p>Explorer thumbnail databases and old Windows setup and servicing logs.</p></div>
+      <div class="f3"><div class="ic">🗑️</div><b>Recycle Bin</b><p>Shown as one item you can untick, with its size, so you never empty it by accident.</p></div>
+      <div class="f3"><div class="ic">📦</div><b>Extra-large files</b><p>Finds files over 100 MB–4 GB in your folders or the whole PC, biggest first. Nothing is pre-selected.</p></div>
+      <div class="f3"><div class="ic">👯</div><b>Duplicate files</b><p>Byte-for-byte identical files (SHA-256), even with different names. Keeps one copy automatically.</p></div>
+      <div class="f3"><div class="ic">🌍</div><b>Flush DNS</b><p>One click runs the same thing as <code>ipconfig /flushdns</code>. It fixes sites that won’t load after they move.</p></div>
+      <div class="f3"><div class="ic">🛡️</div><b>Safety first</b><p>Large files and duplicates go to the Recycle Bin, so you can undo. In-use files are skipped. Shortcuts and junctions are never followed.</p></div>
+      <div class="f3"><div class="ic">🔄</div><b>Updates inside the app</b><p>The app tells you when a new version is out, and the website is one click away.</p></div>
+    </div>
+  </div>
+
+  <div class="sect" id="how">
+    <h2>How to install</h2>
+    <p>There’s nothing to install. It’s a single small .exe file.</p>
+    <div class="steps">
+      <div class="step"><div><b>Download OPRX-PC-Cleaner.exe</b><span>Save it anywhere, for example Desktop or Downloads.</span></div></div>
+      <div class="step"><div><b>Double-click it</b><span>Windows may show <i>“Windows protected your PC”</i>, because the app is new and not code-signed (signing costs hundreds of dollars a year). Click <kbd>More info</kbd> → <kbd>Run anyway</kbd>.</span></div></div>
+      <div class="step"><div><b>Press “Scan my PC”</b><span>Review the list, untick anything you want to keep, then press <kbd>Clean now</kbd>. For Windows Update files and prefetch, use <kbd>Restart as administrator</kbd> inside the app.</span></div></div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>What’s new</h2>
+    <div class="cl" id="cl"><b>v1.0.0</b><ul><li>First release 🎉</li></ul></div>
+  </div>
+
+  <div class="sect faq">
+    <h2>Questions</h2>
+    <details><summary>Is it safe?</summary><p>It only lists files in known junk locations. You see every file before anything happens. Big files and duplicates go to the Recycle Bin. The app can only delete files its own scan found, and it never follows shortcuts or junctions into other folders.</p></details>
+    <details><summary>Does it send my data anywhere?</summary><p>No. Everything runs on your PC. The only internet request is the update check, which reads a small version.json file from this website.</p></details>
+    <details><summary>Why does my antivirus or SmartScreen warn about it?</summary><p>New programs that aren’t code-signed get a warning until enough people have downloaded them. You can check the SHA-256 below against the file you downloaded, and the full source code is on GitHub.</p></details>
+    <details><summary>How do I update?</summary><p>When a new version is published, the app shows a banner. Click <b>Get the update</b>, download the new .exe and replace the old one.</p></details>
+    <details><summary>How does the app work?</summary><p>It’s a small .NET Framework program that ships with Windows 10/11. It shows its interface in a private Microsoft Edge app window, talks only to itself on 127.0.0.1 with a secret key, and closes itself when you close the window.</p></details>
+    <details><summary>How do I uninstall it?</summary><p>Delete the .exe. It keeps a small folder at <code>%LOCALAPPDATA%\OPRX\PCCleaner</code> for its window, which you can delete too.</p></details>
+  </div>
+
+  <div class="sect">
+    <h2>Verify your download</h2>
+    <p>Run <code>Get-FileHash .\OPRX-PC-Cleaner.exe</code> in PowerShell and compare the result with:</p>
+    <div class="hash" id="sha">Loading…</div>
+    <p class="meta" style="margin-top:10px">Open source: <a href="https://github.com/OPTAXER/opr-x-tools/tree/main/tools/pc-cleaner/source" style="color:var(--a1)">view the code on GitHub</a></p>
+  </div>
+</div>
+
+<script>
+fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+  var esc = function (s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
+  document.getElementById('vTop').textContent = 'v' + v.version;
+  document.getElementById('dlBtn').innerHTML = '⬇️ Download v' + esc(v.version) + ' for Windows';
+  if (v.size) document.getElementById('dlMeta').textContent = 'Windows 10 / 11 · ' + Math.round(v.size / 1024) + ' KB · no installer, no ads' + (v.date ? ' · released ' + v.date : '');
+  document.getElementById('sha').textContent = v.sha256 || '—';
+  document.getElementById('cl').innerHTML = '<b>v' + esc(v.version) + '</b>' + (v.date ? ' <span class="meta">· ' + esc(v.date) + '</span>' : '') + '<ul>' + (v.notes || []).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
+}).catch(function () { document.getElementById('sha').textContent = 'Open this page from the website to see the checksum.'; });
+</script>
+<script src="../../assets/sfx.js"></script>
+</body>
+</html>

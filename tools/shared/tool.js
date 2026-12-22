@@ -9,6 +9,7 @@
   T.saveBlob = function (blob, name) {
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    if (window.OPRX_SFX) OPRX_SFX.play('success');
   };
   T.canvasBlob = function (canvas, type, q) { return new Promise(function (ok, no) { canvas.toBlob(function (b) { b ? ok(b) : no(new Error('This browser could not create that image format.')); }, type, q); }); };
   T.loadImage = function (src) {

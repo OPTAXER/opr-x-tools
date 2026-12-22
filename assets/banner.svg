@@ -62,7 +62,7 @@
       <g transform="translate(440 336)">
         <rect x="-82" y="-19" width="164" height="38" rx="19" fill="#b6ff3b" fill-opacity=".1" stroke="#b6ff3b" stroke-opacity=".4"/>
         <circle cx="-62" cy="0" r="4" fill="#b6ff3b"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>
-        <text x="8" y="5" fill="#d9f99d">6 tools live</text>
+        <text x="8" y="5" fill="#d9f99d">7 tools live</text>
       </g>
       <g transform="translate(600 336)">
         <rect x="-66" y="-19" width="132" height="38" rx="19" fill="#ffffff" fill-opacity=".04" stroke="#ffffff" stroke-opacity=".14"/>
