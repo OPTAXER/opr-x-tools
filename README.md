@@ -270,6 +270,8 @@ The app runs a private server on `127.0.0.1` protected by a random secret key an
  ┣ 📂 assets
  ┃ ┣ 🖼️ banner.svg               ← animated banner
  ┃ ┣ 🔊 sfx.js                   ← click & result sounds (mute button bottom-left)
+ ┃ ┣ 🎬 intro.js                 ← cinematic logo intro with sound on every page load
+ ┃ ┣ 🖼️ logo*.png · favicon-*.png ← OPR X logo, favicons & share image
  ┃ ┗ 🖼️ gmail-cleaner-demo.svg   ← animated app preview
  ┗ 📂 tools
    ┣ 📂 gmail-cleaner

@@ -46,10 +46,6 @@
   .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:18px; letter-spacing:-.02em; text-decoration:none; }
   .mark { width:46px; height:46px; object-fit:contain; filter:drop-shadow(0 4px 14px rgba(34,197,94,.45)); transition:transform .4s cubic-bezier(.2,.9,.3,1.4); }
   .brand:hover .mark { transform:rotate(-8deg) scale(1.08); }
-  .herologo { display:block; width:clamp(120px,16vw,180px); height:auto; margin:0 auto 18px; filter:drop-shadow(0 16px 40px rgba(34,197,94,.45)); animation:logoIn 1s cubic-bezier(.2,.9,.3,1.2) both, logoFloat 5s 1s ease-in-out infinite; }
-  @keyframes logoIn { from { opacity:0; transform:scale(.6) rotate(-12deg); } to { opacity:1; transform:none; } }
-  @keyframes logoFloat { 0%,100% { transform:translateY(0); filter:drop-shadow(0 16px 40px rgba(34,197,94,.45)); } 50% { transform:translateY(-10px); filter:drop-shadow(0 24px 50px rgba(182,255,59,.6)); } }
-  @media (prefers-reduced-motion:reduce) { .herologo { animation:none; } }
   footer .flogo { width:22px; height:22px; object-fit:contain; vertical-align:-6px; margin-right:6px; }
   .navlinks { display:flex; gap:6px; }
   .navlinks a { text-decoration:none; color:var(--muted); font-weight:500; font-size:14px; padding:8px 14px; border-radius:10px; transition:.2s; }
@@ -146,6 +142,7 @@
     .card, .reveal { opacity:1; transform:none; }
   }
 </style>
+<script src="assets/intro.js"></script>
 </head>
 <body>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
@@ -162,7 +159,6 @@
   </nav>
 
   <header class="hero">
-    <img class="herologo" src="assets/logo-256.png" alt="" width="180" height="202">
     <span class="badge reveal"><span class="dot"></span><span id="liveCount">1 tool live</span> · more coming soon</span>
     <h1 class="reveal">Simple tools that make<br>your day <span class="grad rot" id="rot"><span class="on">faster</span><span>cleaner</span><span>easier</span><span>calmer</span></span></h1>
     <p class="sub reveal">Free, fast and private little apps for everyday chores. Pick a tool, click, done — no installs, no clutter.</p>
