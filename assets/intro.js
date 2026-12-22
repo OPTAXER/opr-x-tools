@@ -1,14 +1,15 @@
 /* OPR X Tools — cinematic logo intro, shown every time a page loads.
    Include in <head>:  <script src="assets/intro.js"></script>
    Click / tap / any key skips it. Sound follows the site's mute button (localStorage 'oprx:sfx').
-   Note: browsers only allow sound after the visitor has clicked somewhere on the site, so the very first
-   page of a visit may play the intro silently; pages opened from the site after that play the sound. */
+   Browsers only allow sound after the visitor has clicked on the site. When sound is blocked, the intro first
+   shows a "Tap to enter" button; that tap unlocks audio and the intro plays with sound. When sound is already
+   allowed (arrived by clicking a link on the site, or inside the PC Cleaner app) it plays straight away. */
 (function () {
   if (window.__oprxIntro) return; window.__oprxIntro = true;
   var d = document, html = d.documentElement;
   var me = d.currentScript, base = me && me.src ? me.src.replace(/[^\/]*$/, '') : 'assets/';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var LOGO = base + 'logo-512.webp', pre = new Image(); pre.crossOrigin = 'anonymous'; pre.decoding = 'async'; pre.src = LOGO; // start downloading right away; CORS mode so the <img> and the CSS mask (shine) reuse this one download
+  var LOGO = base + 'logo-512.webp', pre = new Image(); pre.decoding = 'async'; pre.src = LOGO; // start downloading right away; CORS mode so the <img> and the CSS mask (shine) reuse this one download
   var muted = false; try { muted = localStorage.getItem('oprx:sfx') === 'off'; } catch (e) {}
 
   /* ---------- styles ---------- */
@@ -62,6 +63,20 @@
     '#oxi.go .oxi-skip{animation:oxiFade .6s .8s forwards}',
     '#oxi.out .oxi-stage{transition:transform .75s cubic-bezier(.6,0,.4,1),filter .75s,opacity .6s .1s;transform:scale(1.35);filter:blur(10px) brightness(1.6);opacity:0}',
     '#oxi.out .oxi-skip{opacity:0!important}',
+    /* "tap to enter" gate: only shown when the browser blocks sound until the visitor clicks */
+    '#oxi.pre .oxi-bg i{transition:opacity 1.2s}#oxi.pre .b1,#oxi.pre .b2{opacity:.14}#oxi.pre .oxi-grid{opacity:.7;transition:opacity 1.2s}',
+    '#oxi.gated .oxi-skip{display:none}',
+    '#oxi .oxi-gate{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:none;border:0;padding:0;margin:0;cursor:pointer;color:#f2f7ea;font:inherit;-webkit-tap-highlight-color:transparent}',
+    '#oxi .oxi-gate .g-in{display:flex;flex-direction:column;align-items:center;gap:18px;animation:oxiGateIn .9s cubic-bezier(.2,.9,.3,1.2) both}',
+    '@keyframes oxiGateIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}',
+    '#oxi .oxi-gate .g-btn{position:relative;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#1f2a13,#050604);border:2px solid #b6ff3b;box-shadow:0 0 34px rgba(182,255,59,.55),inset 0 0 22px rgba(182,255,59,.3);transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}',
+    '#oxi .oxi-gate:hover .g-btn,#oxi .oxi-gate:focus-visible .g-btn{transform:scale(1.08)}',
+    '#oxi .oxi-gate .g-btn::before,#oxi .oxi-gate .g-btn::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid #b6ff3b;animation:oxiPulse 2.2s ease-out infinite}',
+    '#oxi .oxi-gate .g-btn::after{animation-delay:1.1s}',
+    '@keyframes oxiPulse{from{transform:scale(1);opacity:.75}to{transform:scale(2);opacity:0}}',
+    '#oxi .oxi-gate .g-t{font-weight:800;font-size:19px;letter-spacing:.01em}',
+    '#oxi .oxi-gate .g-s{font-size:11.5px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#9aa58c;margin-top:-10px}',
+    '#oxi .oxi-gate.bye{opacity:0;transform:scale(1.15);transition:opacity .35s,transform .45s;pointer-events:none}',
     '#oxiRing{position:fixed;left:50%;top:50%;z-index:2147483001;border-radius:50%;pointer-events:none;border:2px solid #b6ff3b;box-shadow:0 0 24px #b6ff3b,0 0 60px rgba(182,255,59,.5),inset 0 0 24px rgba(182,255,59,.5);transform:translate(-50%,-50%)}',
     /* reduced motion: simple fade */
     '#oxi.rm .oxi-logo img{clip-path:none;opacity:0;animation:oxiFade .5s .1s forwards!important}',
@@ -150,21 +165,61 @@
       return '<span' + (ch === 'X' ? ' class="oxi-x"' : '') + ' style="animation-delay:' + (1.4 + i * 0.045).toFixed(3) + 's">' + (ch === ' ' ? '&nbsp;' : ch) + '</span>';
     }).join('');
     root.innerHTML = '<div class="oxi-bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div><div class="oxi-grid"></div><div class="oxi-line"></div>' +
-      '<div class="oxi-stage"><div class="oxi-logo"><i class="oxi-ring"></i><i class="oxi-ring r2"></i><img alt="" crossorigin="anonymous" src="' + LOGO + '"><i class="oxi-shine"></i><i class="oxi-laser"></i></div>' +
+      '<div class="oxi-stage"><div class="oxi-logo"><i class="oxi-ring"></i><i class="oxi-ring r2"></i><img alt="" src="' + LOGO + '"><i class="oxi-shine"></i><i class="oxi-laser"></i></div>' +
       '<div class="oxi-word">' + word + '</div><div class="oxi-tag">Simple tools · zero clutter</div></div><div class="oxi-skip">Click to skip</div>';
     var sh = root.querySelector('.oxi-shine'), url = 'url("' + LOGO + '")'; sh.style.webkitMaskImage = url; sh.style.maskImage = url;
     d.body.appendChild(root); html.classList.remove('oxi-hide');
-    root.addEventListener('pointerdown', exit); d.addEventListener('keydown', function k() { d.removeEventListener('keydown', k); if (!done) exit(); });
-    var img = root.querySelector('img');
+    var gated = false, gate = null, readyDone = false;
+    root.addEventListener('pointerdown', function () { if (!gated) exit(); });
+    d.addEventListener('keydown', function k(e) {
+      if (gated) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unlock(); } return; }
+      d.removeEventListener('keydown', k); if (!done) exit();
+    });
+
+    // logo, with backups in case a file is missing or a stale cache points elsewhere
+    var img = root.querySelector('img'), backups = [base + 'logo.png', base + 'favicon-192.png'];
+    img.onload = ready;
+    img.onerror = function () { var n = backups.shift(); if (n) { img.src = n; sh.style.webkitMaskImage = sh.style.maskImage = 'url("' + n + '")'; } else ready(); };
+    if (img.complete && img.naturalWidth) ready();
+    later(ready, 2500); // very slow network: go anyway
+
+    function ready() {
+      if (readyDone) return; readyDone = true;
+      soundBlocked(function (blocked) { if (blocked) showGate(); else start(); });
+    }
+    // Is sound blocked until the visitor clicks? (browser autoplay rule)
+    function soundBlocked(cb) {
+      if (/[?&]oxigate=1/.test(location.search)) return cb(true); // test switch: always show the gate
+      if (!ctx || muted) return cb(false);
+      if (ctx.state === 'running') return cb(false);
+      try { ctx.resume().catch(function () {}); } catch (e) {}
+      setTimeout(function () { cb(ctx.state !== 'running'); }, 140);
+    }
+    function showGate() {
+      gated = true; clearTimeout(failSafe);
+      root.classList.add('pre', 'gated');
+      gate = d.createElement('button'); gate.type = 'button'; gate.className = 'oxi-gate'; gate.setAttribute('aria-label', 'Enter OPR X Tools');
+      gate.innerHTML = '<span class="g-in"><span class="g-btn"><svg width="34" height="34" viewBox="0 0 24 24" fill="#b6ff3b"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></span>' +
+        '<span class="g-t">Tap to enter</span><span class="g-s">🔊 Sound on</span></span>';
+      gate.addEventListener('click', unlock); root.appendChild(gate);
+      try { gate.focus({ preventScroll: true }); } catch (e) {}
+    }
+    function unlock() {
+      if (!gated) return; gated = false;
+      var go = function () { start(); };
+      try { ctx.resume().then(go, go); } catch (e) { go(); } // the tap itself is what unlocks audio
+      later(go, 300);
+      gate.classList.add('bye'); root.classList.remove('gated'); later(function () { if (gate && gate.parentNode) gate.parentNode.removeChild(gate); }, 500);
+    }
     function start() {
       if (started) return; started = true;
+      clearTimeout(failSafe); failSafe = setTimeout(finish, 9000);
       root.classList.add('go');
       if (audioReady()) { try { soundIntro(ctx.currentTime + 0.03); } catch (e) {} }
       later(exit, reduce ? 1100 : 2700);
     }
-    if (img.complete && img.naturalWidth) start(); else { img.onload = start; img.onerror = start; later(start, 1500); }
   }
-  setTimeout(finish, 9000); // fail-safe: never leave the page covered
+  var failSafe = setTimeout(finish, 9000); // fail-safe: never leave the page covered (paused while waiting for "Tap to enter")
   if (d.body) mount(); else d.addEventListener('DOMContentLoaded', mount);
   // pages restored from the back/forward cache must not stay covered
   addEventListener('pageshow', function (e) { if (e.persisted) finish(); });
