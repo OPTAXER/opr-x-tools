@@ -3,18 +3,21 @@
    A mute button is added bottom-left (remembered per device). Opt out: <html data-sfx-button="none">. */
 (function () {
   if (window.OPRX_SFX) return;
-  var KEY = 'oprx:sfx', ctx = null, master = null, last = 0;
+  var KEY = 'oprx:sfx', ctx = null, master = null, last = 0, BOOST = 3.4; // BOOST = overall loudness
   function muted() { try { return localStorage.getItem(KEY) === 'off'; } catch (e) { return false; } }
   function setMuted(m) { try { localStorage.setItem(KEY, m ? 'off' : 'on'); } catch (e) {} paintBtn(); }
   function ac() {
-    if (!ctx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); }
+    if (!ctx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); master = ctx.createGain(); master.gain.value = 1;
+      // limiter: lets sounds be loud without crackling when several overlap
+      var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.12;
+      master.connect(lim); lim.connect(ctx.destination); }
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
   }
   function tone(f1, f2, dur, type, vol, delay) {
     var c = ac(); if (!c) return; var t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
     o.type = type || 'sine'; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.08, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((vol || 0.08) * BOOST, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
   }
   function noise(dur, from, to, vol) {
@@ -22,7 +25,7 @@
     for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
     f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
-    g.gain.setValueAtTime(vol || 0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.gain.setValueAtTime((vol || 0.12) * BOOST, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.buffer = b; s.connect(f); f.connect(g); g.connect(master); s.start(t);
   }
   var SOUNDS = {

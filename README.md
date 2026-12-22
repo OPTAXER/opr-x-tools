@@ -227,7 +227,7 @@ flowchart LR
 <a href="https://optaxer.github.io/opr-x-tools/tools/pc-cleaner/"><img src="https://img.shields.io/badge/⬇️_Download_PC_Cleaner-b6ff3b?style=for-the-badge&labelColor=0a0a0a" alt="Download PC Cleaner"></a>
 <br>
 <img src="https://img.shields.io/badge/Windows-10_·_11-22c55e?style=flat-square&labelColor=0a0a0a" alt="Windows 10 and 11">
-<img src="https://img.shields.io/badge/size-~130_KB-facc15?style=flat-square&labelColor=0a0a0a" alt="About 130 KB">
+<img src="https://img.shields.io/badge/size-~180_KB-facc15?style=flat-square&labelColor=0a0a0a" alt="About 180 KB">
 <img src="https://img.shields.io/badge/no_installer-no_ads-f2f7ea?style=flat-square&labelColor=0a0a0a" alt="No installer, no ads">
 </div>
 
